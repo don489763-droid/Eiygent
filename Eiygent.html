@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eiygent AI</title>
+<link rel="stylesheet" href="Eiygent.css">
+</head>
+<body>
+
+<h1>☯️ Eiygent AI</h1>
+
+<div class="card">
+  <div id="messages">
+    <p>Hello 🩶, I am Eiygent AI ☯️ Ask me anything about this website. I only answer from this site.</p>
+  </div>
+
+  <br>
+  <input id="input" placeholder="Ask about this site..." onkeydown="if(event.key==='Enter') send()" style="width:70%;padding:12px;border-radius:25px;border:none;">
+  <button class="btn" onclick="send()">Send</button>
+
+  <br><br>
+  <a href="index.html" class="btn">← Back to Home</a>
+</div>
+
+<script src="bot.js"></script>
+<script>
+function send(){
+  let input = document.getElementById("input");
+  let box = document.getElementById("messages");
+  if(!input.value) return;
+  let userDiv = document.createElement("p");
+  userDiv.className = "quote";
+  userDiv.style.textAlign = "right";
+  userDiv.textContent = input.value;
+  box.appendChild(userDiv);
+
+  let botDiv = document.createElement("p");
+  botDiv.innerHTML = answer(input.value);
+  box.appendChild(botDiv);
+
+  input.value = "";
+  box.scrollTop = box.scrollHeight;
+}
+</script>
+</body>
+</html>
