@@ -15,8 +15,20 @@ let QA = {
   "hello": "Hello, welcome. Ask me about Eigyent, future life, future tech, AI, space or this website.",
   "hi": "Hi, welcome. Ask me about Eigyent, future life, future tech, AI, space or this website."
 };
+let PAGES = ["future-life.html","future-tech.html","technology.html","ai.html","space.html","eye.html","blog.html","about.html","contact.html","index.html","Eiygent.html"];
 
-let PAGES = ["future-life.html","future-tech.html","technology.html","ai.html","space.html","eye.html","blog.html","about.html","contact.html","home","index.html","eigyent.html"];
+function cleanText(t){
+  // remove scripts, styles, code blocks first
+  t = t.replace(/<script[\s\S]*?<\/script>/gi," ");
+  t = t.replace(/<style[\s\S]*?<\/style>/gi," ");
+  t = t.replace(/<code[\s\S]*?<\/code>/gi," ");
+  t = t.replace(/<pre[\s\S]*?<\/pre>/gi," ");
+  t = t.replace(/<[^>]+>/g," ");
+  // remove code characters
+  t = t.replace(/[{}<>;=()\[\]]/g," ");
+  t = t.replace(/function|var|let|const|return|onclick|addEventListener/gi," ");
+  return t.replace(/\s+/g," ").trim();
+}
 
 async function loadSite(){
   if(loaded) return;
@@ -25,7 +37,9 @@ async function loadSite(){
       let r = await fetch(p);
       if(!r.ok) continue;
       let t = await r.text();
-      let clean = t.replace(/<script[\s\S]*?<\/script>/g," ").replace(/<style[\s\S]*?<\/style>/g," ").replace(/<[^>]+>/g," ").replace(/\s+/g," ").toLowerCase();
+      let clean = cleanText(t).toLowerCase();
+      // skip pages that are mostly code
+      if(clean.length < 50) continue;
       pagesData.push({page:p, text:clean});
     }catch(e){}
   }
@@ -38,7 +52,6 @@ function answer(q){
   for(let k in QA){
     if(low.includes(k)) return QA[k];
   }
-  // search in site pages
   let words = low.split(" ").filter(w => w.length > 3);
   let best = null, bestScore = 0;
   for(let p of pagesData){
@@ -47,9 +60,10 @@ function answer(q){
     if(score > bestScore){ bestScore = score; best = p; }
   }
   if(best && bestScore > 0){
-    let idx = best.text.indexOf(words[0]);
-    let snippet = best.text.substring(Math.max(0, idx-100), idx+250);
-    return "From " + best.page + ": " + snippet + " ... Open that page to read more.";
+    // take only clean sentences, no code
+    let sentences = best.text.split(".").filter(s => s.length > 20 && s.length < 250 && !s.includes("{") && !s.includes("function") && !s.includes("http"));
+    let found = sentences.find(s => words.some(w => s.includes(w))) || sentences[0];
+    if(found) return "From " + best.page + ": " + found.trim() + ". Open that page to read more.";
   }
   return "I got your question: '" + q + "'. I only know about this site for now - try asking about Eigyent, future life, future tech, AI, space, or Gentleman mindset.";
 }
