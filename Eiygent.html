@@ -23,7 +23,15 @@
   <a href="index.html" class="btn">← Back to Home</a>
 </div>
 
-<script src="bot.js"></script>
+<script src="bot.js">
+function answer(){
+  let q = document.getElementById("userInput").value;
+  let chat = document.getElementById("chat");
+  chat.innerHTML += "<p><b>You:</b> "+q+"</p>";
+  chat.innerHTML += "<p><b>Eiygent:</b> I got your question: "+q+"</p>";
+  document.getElementById("userInput").value = "";
+}
+</script>
 <script>
 function send(){
   let input = document.getElementById("input");
@@ -42,6 +50,14 @@ function send(){
   input.value = "";
   box.scrollTop = box.scrollHeight;
 }
+
+function answer(){
+  let q = document.getElementById("userInput").value;
+  let chat = document.getElementById("chat");
+  chat.innerHTML += "<p><b>You:</b> "+q+"</p>";
+  chat.innerHTML += "<p><b>Eiygent:</b> I got your question: "+q+"</p>";
+  document.getElementById("userInput").value = "";
+}
 </script>
-</body>
+<input id="userInput" placeholder="Ask me..."><button onclick="answer()">Ask</button><div id="chat"></div></body>
 </html>
