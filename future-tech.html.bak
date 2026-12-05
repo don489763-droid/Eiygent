@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Open Graph / Social Preview -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Eiygent" />
+<meta property="og:description" content="Balance. Light. Eiygent." />
+<meta property="og:url" content="https://don489763-droid.github.io/Eiygent/" />
+<meta property="og:image" content="https://don489763-droid.github.io/Eiygent/logo.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Eiygent" />
+<meta name="twitter:description" content="Balance. Light. Eiygent." />
+<meta name="twitter:image" content="https://don489763-droid.github.io/Eiygent/logo.jpg" />
+<link rel="icon" type="image/jpeg" href="/Eiygent/logo.jpg" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue<head>family=Montserrat:wght@400;700<head>display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eiygent - Future Tech</title>
+<link rel="stylesheet" href="Eiygent.css">
+</head>
+<body>
+
+<h1>⚡ Future Tech</h1>
+<p>Flying cars, chips, batteries, VR & crazy inventions.</p>
+
+<div class="card">
+<h2>Flying Cars</h2>
+<p>Companies are now testing flying taxis. In the future you won't need roads - you will fly over traffic to work and school.</p>
+<a class="btn" href="https://www.google.com/search?q=flying+cars+2026" target="_blank">See Flying Cars →</a>
+</div>
+
+<div class="card">
+<h2>Super Batteries</h2>
+<p>New batteries will charge phones in 5 minutes and make electric cars go 1000km on one charge. No more load-shedding worries.</p>
+<a class="btn" href="https://www.google.com/search?q=solid+state+battery+2026" target="_blank">Learn More →</a>
+</div>
+
+<div class="card">
+<h2>VR & AR - New World</h2>
+<p>With VR glasses like Apple Vision Pro and Meta Quest, you can enter a virtual world - play games, meet friends, and visit Mars from your room.</p>
+<a class="btn" href="https://www.meta.com/quest/" target="_blank">See Meta Quest →</a>
+</div>
+
+<div class="card">
+<h2>Super Chips</h2>
+<p>Chips from NVIDIA and Apple are getting 100x faster. They power AI, robots, and the future of everything.</p>
+<a class="btn" href="https://www.nvidia.com" target="_blank">Visit NVIDIA →</a>
+</div>
+
+<footer>
+<p><a class="btn" href="tech.html">← Back to To The Future</a></p>
+<p><a class="btn" href="index.html">← Back to Home</a></p>
+<p>Eiygent - To The Future © 2026</p>
+</footer>
+
+<script src="eye-popup.js"></script><script src="external-popup.js"></script></body>
+</html>

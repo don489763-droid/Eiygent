@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+	<html lang="en">
+	<head>
+<!-- Open Graph / Social Preview -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Eiygent" />
+<meta property="og:description" content="Balance. Light. Eiygent." />
+<meta property="og:url" content="https://don489763-droid.github.io/Eiygent/" />
+<meta property="og:image" content="https://don489763-droid.github.io/Eiygent/logo.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Eiygent" />
+<meta name="twitter:description" content="Balance. Light. Eiygent." />
+<meta name="twitter:image" content="https://don489763-droid.github.io/Eiygent/logo.jpg" />
+<link rel="icon" type="image/jpeg" href="/Eiygent/logo.jpg" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue<head>family=Montserrat:wght@400;700<head>display=swap" rel="stylesheet">
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" href="Eiygent.css">
+		<tittle>Eiygent's contacts</tittle>
+	<head>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue<head>family=Montserrat:wght@400;700<head>display=swap" rel="stylesheet">
+
+	<body> 
+		<p>You can contact Sthembiso via the following options below,</p>
+		<p>You are now one tap away to reaching the founder of this website.</p>
+
+		<a class="btn" href="https://wa.me/0818251356">WhatsApp</a>
+		<a class="btn" href="tel:+27818251356"> Call Now</a>
+		<a class="btn” href="https://www.facebook.com/profile.php?id=61585105293036">Facebook</a>
+
+
+
+
+	<script src="eye-popup.js"></script><script src="external-popup.js"></script></body>

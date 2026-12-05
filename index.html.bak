@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+	
+<html>
+	<head>
+<!-- Open Graph / Social Preview -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Eiygent" />
+<meta property="og:description" content="Balance. Light. Eiygent." />
+<meta property="og:url" content="https://don489763-droid.github.io/Eiygent/" />
+<meta property="og:image" content="https://don489763-droid.github.io/Eiygent/logo.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Eiygent" />
+<meta name="twitter:description" content="Balance. Light. Eiygent." />
+<meta name="twitter:image" content="https://don489763-droid.github.io/Eiygent/logo.jpg" />
+<link rel="icon" type="image/jpeg" href="/Eiygent/logo.jpg" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue<head>family=Montserrat:wght@400;700<head>display=swap" rel="stylesheet">
+	
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1,0">
+	<meta name="description" content="Eiygent's collections in one site. Get to know Eiygent the legend">
+	<meta name="theme-color" content="#000000">
+	<meta name="author" content="Sthembiso Khumalo">
+	<meta name="robot" content="index, follow">
+	<link rel="stylesheet" href="Eiygent.css">		<h1>EIYGENT</h1>
+	</head>		<br><br>
+
+	<body> 
+		<p> Welcome to Sthembiso's website.</p>
+			<br>
+		
+	<!-- SEARCH BAR -->
+<form id="searchForm" style="padding:20px; text-align:center;">
+  <input id="q" type="text" placeholder="Search..." style="padding:14px; width:75%; border-radius:12px; border:1px solid #ccc; font-size:16px;">
+  <button type="submit" style="padding:14px 22px; border-radius:12px; background:#6a0dad; color:white; border:none; font-size:16px; margin-top:10px;">Search</button>
+</form>
+
+<a class="btn" href="Eiygent.html">Ask Eiygent the bot</a>
+
+
+
+<div id="results" style="padding:20px; max-width:800px; margin:0 auto;"></div>
+
+
+<script src="search.js"></script>
+		
+<p> Sthembiso Khumalo was born at Natal Spruit Hospital.
+Natal Spruit was located at Gauteng. He then grew up at KwaNongoma at KwaZulu Natal where his mother was born at.
+Sthembiso never went to pre-school but started school at Holinyoka Combined Primary School.
+"I started from grade 1 and took 13 years to finish school but I have never failed." Sthembiso said.
+There is a lot to know about Sthembiso. You can press the history button to know more.
+<br> <q class="btn" href="History.html">History</q>	
+</p>
+<p class="card">Nothing impresses me like living in an invironment that is full of technology.
+That is why I alway keep myself updated on <a href="tech.html"> technology news.</a>
+<br> <a href="tech.html" class="btn">Tech-News</a></p>
+
+
+	
+		<p> Please refresh this page to see what new</p>
+		<a class="btn" href="index.html">REFRESH</a><br>
+		<a class="btn" href="author.html">AUTHOR</a><br>
+		<a class="btn" href="contact.html">Contact Now</a>
+				
+		<br><br><br>
+	<footer class="footer" > Thank you for your consideration
+	
+
+
+		</footer>
+	<script src="Eiygent.js">
+		</script>
+	<script src="eye-popup.js"></script><script src="external-popup.js"></script></body>
+
+</html>
