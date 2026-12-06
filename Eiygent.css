@@ -93,3 +93,7 @@ h1, h2, .btn, a, button {
   background: var(--eiygent-font-color) !important;
   color: #000 !important;
 }
+
+body, p {
+  color: var(--eiygent-font-color) !important;
+}
