@@ -61,3 +61,35 @@ s {
 #row { display: flex; gap: 8px; padding-top: 12px; }
 #row input { flex: 1; padding: 10px 14px; border-radius: 20px; border: 1px solid #ddd; outline: none; }
 #row button { padding: 10px 18px; border-radius: 20px; border: none; background: var(--chat-color); color: #fff; cursor: pointer; }
+
+.btn {
+  display: inline-block;
+  position: relative;
+  z-index: 10;
+  text-decoration: none;
+  color: #fff;
+  text-align: center;
+  vertical-align: middle;
+}
+
+p {
+  position: relative;
+  z-index: 1;
+}
+
+:root {
+  --eiygent-font-color: #FFC93C;
+}
+
+body, h1, h2, p, .card, .footer, .btn, a, button, input {
+  border-color: var(--eiygent-font-color) !important;
+}
+
+h1, h2, .btn, a, button {
+  color: var(--eiygent-font-color) !important;
+}
+
+.btn, button {
+  background: var(--eiygent-font-color) !important;
+  color: #000 !important;
+}
