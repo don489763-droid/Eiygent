@@ -98,3 +98,16 @@ a{
  background-size:cover;
  gap:9px;
 }
+s {
+  display: block;
+  height: 2em;
+  min-height: 32px;
+  background: transparent;
+  color: transparent;
+  border: none;
+  text-decoration: none;
+  line-height: 2;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
