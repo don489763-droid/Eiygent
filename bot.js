@@ -66,9 +66,18 @@ function cleanText(t){
   t = t.replace(/<style[\s\S]*?<\/style>/gi," ");
   t = t.replace(/<code[\s\S]*?<\/code>/gi," ");
   t = t.replace(/<pre[\s\S]*?<\/pre>/gi," ");
+  t = t.replace(/```[\s\S]*?```/g," ");
   t = t.replace(/<[^>]+>/g," ");
   t = t.replace(/[{}<>;=()\[\]]/g," ");
+  t = t.replace(/\b(function|const|let|var|return|if|else|for|while|document|window|addEventListener)\b/gi," ");
   return t.replace(/\s+/g," ").trim();
+}
+
+function isCode(s){
+  if(s.includes("{") || s.includes("}") || s.includes(";") || s.includes("=>")) return true;
+  if((s.match(/\(|\)/g)||[]).length > 2) return true;
+  if(s.split(" ").length < 4) return true;
+  return false;
 }
 
 async function loadSite(){
@@ -186,7 +195,7 @@ function answer(q){
     if(score>bestScore){ bestScore=score; best=p; }
   }
   if(best && bestScore>0){
-    let sentences = best.text.split(".").filter(s => s.length>20 && s.length<250);
+    let sentences = best.text.split(".").filter(s => s.length>20 && s.length<250 && !isCode(s));
     let found = sentences.find(s => words.some(w => matches(s, w))) || sentences[0];
     if(found){
       memory.lastPage = best.page;
