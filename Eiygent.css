@@ -81,10 +81,8 @@ padding: 16px 32px;
 gap: 16px;
 font-size: 18px;
 border-radius: 12px;
-min-width: 160px;
 background: rgba(128, 128, 128, 0.55);
-border-radius: 25px;
-margin: 17px;
+margin: 9px;
 } 
    
 
@@ -95,4 +93,8 @@ margin: 17px;
 img {
  width: 100%;
  hight: 100%;
+}
+a{
+ background-size:cover;
+ gap:9px;
 }
