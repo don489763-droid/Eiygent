@@ -4,10 +4,10 @@ let loaded = false;
 let memory = { name: null, lastTopic: null, lastPage: null, asked: 0 };
 
 function btn(label, href){
-  return `<br><a class="btn" href="${href}">${label}</a>`;
+  return `\n👉 ${label}: ${href}`;
 }
 function btns(list){
-  return "<br>" + list.map(l => `<a class="btn" href="${l[1]}">${l[0]}</a>`).join(" ");
+  return "\n" + list.map(l => `👉 ${l[0]}: ${l[1]}`).join("\n");
 }
 
 let QA = [
@@ -96,7 +96,7 @@ function similar(a,b){
   if(a===b) return true;
   if(Math.abs(a.length-b.length)>1) return false;
   let diff=0,i=0,j=0;
-  while(i<a.length && j<b.length){
+  while(ilink:.length && j<b.length){
     if(a[i]!==b[j]){ diff++; if(diff>1) return false;
       if(a.length>b.length) i++; else if(b.length>a.length) j++; else {i++; j++;}
     } else {i++; j++;}
