@@ -3,27 +3,7 @@
 <html>
 	<head>
 <!-- CONTRAST-FIX -->
-<style>
-/* Fix invisible white-on-light-grey text */
-body, main, section, article, div, p, span, li, td, small {
-  color: #111111 !important;
-}
-/* Cards / search results that were light grey with white text */
-.card, .result, .search-result, article, .post, .item {
-  background-color: #ffffff !important;
-  color: #111111 !important;
-}
-.card p, .card span, .card li, .card div,
-.result p, .result span, .result div,
-article p, article span, article li, article div {
-  color: #222222 !important;
-  text-shadow: none !important;
-  opacity: 1 !important;
-}
-/* Keep links visible */
-a { color: #6a1b9a !important; }
-a p, a span, a div { color: #222222 !important; }
-</style>
+
 
 <!-- Open Graph / Social Preview -->
 <meta property="og:type" content="website" />
@@ -55,16 +35,16 @@ a p, a span, a div { color: #222222 !important; }
 			<br>
 		
 	<!-- SEARCH BAR -->
-<form id="searchForm" style="padding:20px; text-align:center;">
-  <input id="q" type="text" placeholder="Search..." style="padding:14px; width:75%; border-radius:12px; border:1px solid #ccc; font-size:16px;">
-  <button type="submit" style="padding:14px 22px; border-radius:12px; background:#6a0dad; color:white; border:none; font-size:16px; margin-top:10px;">Search</button>
+<form id="searchForm">
+  <input id="q" type="text" placeholder="Search...">
+  <button type="submit">Search</button>
 </form>
 
 <a class="btn" href="Eiygent.html">Ask Eiygent the bot</a>
 
 
 
-<div id="results" style="padding:20px; max-width:800px; margin:0 auto;"></div>
+<div id="results"></div>
 
 
 <script src="search.js"></script>
