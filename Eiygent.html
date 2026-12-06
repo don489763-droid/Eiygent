@@ -1,41 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<!-- CONTRAST-FIX -->
-
-
-<!-- Open Graph / Social Preview -->
-<meta property="og:type" content="website" />
-<meta property="og:title" content="Eiygent" />
-<meta property="og:description" content="Balance. Light. Eiygent." />
-<meta property="og:url" content="https://don489763-droid.github.io/Eiygent/" />
-<meta property="og:image" content="https://don489763-droid.github.io/Eiygent/logo.jpg" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Eiygent" />
-<meta name="twitter:description" content="Balance. Light. Eiygent." />
-<meta name="twitter:image" content="https://don489763-droid.github.io/Eiygent/logo.jpg" />
-<link rel="icon" type="image/jpeg" href="/Eiygent/logo.jpg" />
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Eigyent AI</title>
+<meta name="twitter:description" content="Balance. Light. Eiygent.">
+<meta name="twitter:image" content="https://don489763-droid.github.io/Eiygent/logo.jpg">
+<link rel="icon" type="image/jpeg" href="/Eiygent/logo.jpg">
 <link rel="stylesheet" href="Eigyent.css">
-
 </head>
 <body>
 <h1>Eigyent AI</h1>
-<div class="card">
-<div id="messages"><div class="bot">Hello, I am Eigyent AI. Ask me anything about this website. I only answer from this site.</div></div>
-<br>
-<div id="row">
-<input id="userInput" placeholder="Ask about this site...">
-<button onclick="send()">Send</button>
+
+<div class="card chatbot">
+  <div id="messages">
+    <div class="bot">Hello, I am Eigyent AI. Ask me anything about this website.</div>
+  </div>
+
+  <div id="row">
+    <input id="userInput" placeholder="Ask about this site...">
+    <button onclick="send()">Send</button>
+  </div>
 </div>
-<br>
+
+<s></s>
+
 <a href="index.html" class="btn">Back to Home</a>
-</div>
+
 <script src="bot.js"></script>
 <script>
 function send(){
@@ -45,16 +36,21 @@ function send(){
   let q = input.value;
   let userDiv = document.createElement("div");
   userDiv.className = "user";
-  userDiv.textContent = "You: " + q;
+  userDiv.textContent = q;
   box.appendChild(userDiv);
   let botDiv = document.createElement("div");
   botDiv.className = "bot";
-  botDiv.textContent = "Eigyent: " + answer(q);
+  botDiv.textContent = answer(q);
   box.appendChild(botDiv);
   input.value = "";
   box.scrollTop = box.scrollHeight;
 }
-document.getElementById("userInput").addEventListener("keypress", function(e){ if(e.key === "Enter") send(); });
+document.getElementById("userInput").addEventListener("keypress", function(e){
+  if(e.key === "Enter"){ send(); }
+});
 </script>
-<script src="eye-popup.js"></script><script src="external-popup.js"></script></body>
+<script src="eye-popup.js"></script>
+<script src="external-popup.js"></script>
+</body>
 </html>
+
