@@ -6,7 +6,10 @@ function suggest(a, b, c){
 }
 
 function answer(q){
-  let low = q.toLowerCase().trim();
+  
+  let h = sthembisoAnswer(q);
+  if (h) return h;
+let low = q.toLowerCase().trim();
   if(!low) return "👂 I am listening, please go ahead." + suggest("Who is Eiygent?", "What is Gentleman mindset?", "What is your mission?");
 
   // Name
@@ -172,5 +175,51 @@ function answer(q){
     return "⏰ A Gentleman respects time - never waste yours or others. Check your phone clock for the exact time." + suggest("How to work like a Gentleman?", "How to study?", "What is Gentleman mindset?");
 
   return "🙏 Forgive me" + (memory.name ? ", " + memory.name : "") + ", I did not quite understand that. Try asking about: Eiygent, Gentleman mindset, Future life, Future tech, AI, Space, Money, Sthembiso, Elon Musk, Mark Zuckerberg, or Modern technology." + suggest("Who is Eiygent?", "What is modern technology?", "Who is Elon Musk?");
+}
+
+
+
+// --- STHEMBISO HISTORY - ALL QUESTIONS ---
+function sthembisoHistory() {
+  return `👑 Sthembiso Khumalo - History\n\nSthembiso Khumalo was born on 24 August 2003 at Natalspruit. He grew up at KwaNongoma in KwaZulu-Natal.\n\nSchool: 2010 Grade 1 at KwaHolinyoka C.P School. 2013 visited Gauteng, could not return due to money shortage. Principal Biyela told him not to come back, so he repeated Grade 4 in 2014. 2017 Grade 7 at Thabang Primary School, Vosloorus. 2018 Grade 8 at Phineas Themba Xulu Secondary School, Vosloorus. 2019-2022 Grade 9 to Grade 12 at KwaDenge Senior Secondary School.\n\nTech: 2020 COVID lockdown, learned coding on his phone. By 2022 he could do hacks using a mobile terminal.\n\nAfter matric: 2023 could not continue studies due to loss of NSFAS login credentials. Sold Russians in front of Singcengile Stores for someone else, then sold kotas for his uncle's wife. 2024 sold at a tavern in Vosloorus for 5 months, moved back to KwaNongoma. Sold weed for others until mid-2025, then for himself until Dec. 31 Dec moved to Gauteng, sold at same tavern until June 2026. Sept 2026 brother helped him get forklift F2 licence from Germiston. Oct 2026 brother hooked him up to catering job at Tshepo Hope Funeral Parlour.\n\nEiygent: In 2026 he started building Eiygent website. He writes poems since primary school, posted on Facebook page Eiygent's Poetry and on Hello Poetry.`;
+}
+
+function sthembisoAnswer(msg) {
+  msg = msg.toLowerCase();
+  if (msg.includes("when was sthembiso born") || msg.includes("sthembiso birthday") || msg.includes("born") || msg.includes("date of birth") || msg.includes("how old is sthembiso") || msg.includes("sthembiso age"))
+    return "👑 Sthembiso Khumalo was born on 24 August 2003 at Natalspruit. He is 23 years old.";
+  if (msg.includes("where did sthembiso grow") || msg.includes("grew up") || msg.includes("where is sthembiso from") || msg.includes("where was sthembiso"))
+    return "👑 Sthembiso grew up at KwaNongoma in KwaZulu-Natal. He was born at Natalspruit.";
+  if (msg.includes("grade 1") || msg.includes("first school") || msg.includes("primary school") || msg.includes("kwaholinyoka"))
+    return "📚 In 2010, Sthembiso started Grade 1 at KwaHolinyoka C.P School in KwaNongoma.";
+  if (msg.includes("grade 4") || msg.includes("repeated") || msg.includes("biyela") || msg.includes("principal"))
+    return "📚 In 2013, he visited Gauteng and could not return to school due to money shortage. By August, Principal Biyela told him not to come back, so he repeated Grade 4 in 2014.";
+  if (msg.includes("thabang") || msg.includes("grade 7"))
+    return "📚 In 2017, he did Grade 7 at Thabang Primary School in Vosloorus, Gauteng.";
+  if (msg.includes("phineas") || msg.includes("grade 8") || msg.includes("themba xulu"))
+    return "📚 In 2018, he did Grade 8 at Phineas Themba Xulu Secondary School in Vosloorus.";
+  if (msg.includes("kwadenge") || msg.includes("grade 9") || msg.includes("grade 12") || msg.includes("matric") || msg.includes("when did sthembiso finish"))
+    return "📚 From 2019 to 2022, he did Grade 9 to Grade 12 at KwaDenge Senior Secondary School in KwaNongoma. He finished matric in 2022.";
+  if (msg.includes("covid") || msg.includes("lockdown") || msg.includes("learn coding") || msg.includes("how did sthembiso learn") || msg.includes("hacks") || msg.includes("terminal"))
+    return "💻 In 2020, during COVID-19 lockdown, he played with his phone until he understood coding. By 2022, he could do hacks using a mobile terminal.";
+  if (msg.includes("nsfas") || msg.includes("why didn't sthembiso study") || msg.includes("after matric") || msg.includes("2023"))
+    return "💰 In 2023, he could not continue with his studies due to the loss of all his NSFAS login credentials.";
+  if (msg.includes("russian") || msg.includes("singcengile") || msg.includes("kota"))
+    return "🌭 In 2023, he sold Russians in front of Singcengile Stores for someone else, then his uncle's wife hired him to sell kotas at the same place.";
+  if (msg.includes("tavern") || msg.includes("vosloorus") || msg.includes("2024"))
+    return "🍻 In 2024, he relocated to Gauteng and sold at a local tavern in Vosloorus for 5 months, then moved back to KwaNongoma.";
+  if (msg.includes("weed") || msg.includes("dagga") || msg.includes("2025"))
+    return "In 2025, he sold weed on behalf of different people, then for himself from mid-2025 until December. On 31 Dec, he moved to Gauteng and sold at the same tavern until June 2026.";
+  if (msg.includes("forklift") || msg.includes("licence") || msg.includes("license") || msg.includes("germiston") || msg.includes("f2"))
+    return "🚜 In September 2026, his brother helped him obtain a forklift F2 licence from Germiston.";
+  if (msg.includes("catering") || msg.includes("funeral") || msg.includes("tshepo hope") || msg.includes("job") || msg.includes("work"))
+    return "🍽️ In October 2026, his brother hooked him up with a catering job at Tshepo Hope Funeral Parlour.";
+  if (msg.includes("eiygent website") || msg.includes("when did he build") || msg.includes("started eiygent"))
+    return "🌐 In 2026, he started building the Eiygent website.";
+  if (msg.includes("poem") || msg.includes("poetry") || msg.includes("hello poetry") || msg.includes("eiygent's poetry") || msg.includes("facebook page"))
+    return "✍️ Sthembiso has been writing poems since primary school. He posts them on Facebook page Eiygent's Poetry and on Hello Poetry.";
+  if (msg.includes("sthembiso") || msg.includes("who created") || msg.includes("creator") || msg.includes("history") || msg.includes("who is sthembiso") || msg.includes("about sthembiso"))
+    return sthembisoHistory();
+  return "";
 }
 
