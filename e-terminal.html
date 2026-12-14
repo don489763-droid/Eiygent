@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eiygent — Root Web Terminal &amp; Code Execution Engine</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: JetBrains Mono & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- Optional Pyodide Loader for real Python 3 execution in browser (graceful fallback built-in) -->
+  <script>
+    window.EIYGENT_PYODIDE = null;
+    window.EIYGENT_PYODIDE_LOADING = false;
+    async function initPyodideEngine() {
+      if (window.EIYGENT_PYODIDE || window.EIYGENT_PYODIDE_LOADING) return;
+      window.EIYGENT_PYODIDE_LOADING = true;
+      try {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js';
+        script.onload = async () => {
+          try {
+            window.EIYGENT_PYODIDE = await loadPyodide();
+            const badge = document.getElementById('py-runtime-badge');
+            if (badge) {
+              badge.textContent = 'PY3: WASM READY';
+              badge.className = 'px-2 py-0.5 text-[10px] font-mono rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            }
+          } catch (e) {
+            window.EIYGENT_PYODIDE_LOADING = false;
+          }
+        };
+        document.head.appendChild(script);
+      } catch (e) {
+        window.EIYGENT_PYODIDE_LOADING = false;
+      }
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(initPyodideEngine, 600);
+    });
+  </script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-[#06080d] text-slate-200 min-h-screen flex flex-col items-center justify-center p-2 sm:p-5 selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+  <!-- Ambient Background Glow -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Top Host Website Integration Bar (Shows how Eiygent embeds cleanly into any site) -->
+  <div class="w-full max-w-6xl mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+        <span class="font-mono font-bold text-slate-950 text-sm">#_</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">Eiygent Root Terminal</h1>
+          <span class="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">UID 0 • ROOT</span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Unrestricted Web Shell • Multi-Language Execution (JS / Python / Bash) • Virtual Root FS</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="py-runtime-badge" class="px-2 py-0.5 text-[10px] font-mono rounded bg-amber-500/10 text-amber-300 border border-amber-500/25">
+        PY3: HYBRID VM
+      </span>
+      <button
+        id="btn-quick-editor"
+        onclick="EiygentApp.openEditorModal('/root/projects/neural_scan.py')"
+        class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 border border-slate-700/80 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
+        title="Open Integrated Code Editor">
+        <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        <span>Code Editor</span>
+      </button>
+      <button
+        id="btn-embed-snippet"
+        onclick="EiygentApp.openEmbedModal()"
+        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition cursor-pointer"
+        title="Copy Standalone Embeddable HTML/CSS/JS Snippet">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        <span>Embed on Website</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EMBEDDABLE COMPONENT START: #eiygent-terminal-widget                  -->
+  <!-- ===================================================================== -->
+  <div
+    id="eiygent-terminal-widget"
+    class="w-full max-w-6xl rounded-2xl bg-[#0b0f17]/95 backdrop-blur-xl border border-slate-800/90 shadow-2xl shadow-black/80 flex flex-col overflow-hidden transition-all duration-200"
+    style="height: min(78vh, 720px); min-height: 460px;">
+
+    <!-- Window Titlebar & Tabs -->
+    <div class="bg-[#111723] border-b border-slate-800/90 px-3 py-2 flex items-center justify-between gap-2 select-none shrink-0">
+      <!-- Left: macOS/Linux Window Traffic Lights + Brand -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <button onclick="EiygentApp.resetCurrentTab()" title="Reset Session" class="w-3 h-3 rounded-full bg-rose-500/90 hover:bg-rose-400 transition cursor-pointer"></button>
+          <button onclick="EiygentApp.toggleCompactMode()" title="Toggle Compact Height" class="w-3 h-3 rounded-full bg-amber-400/90 hover:bg-amber-300 transition cursor-pointer"></button>
+          <button onclick="EiygentApp.toggleFullscreen()" title="Toggle Fullscreen" class="w-3 h-3 rounded-full bg-emerald-500/90 hover:bg-emerald-400 transition cursor-pointer"></button>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 pl-2 border-l border-slate-800">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="font-mono text-xs font-bold tracking-wide text-slate-200">EIYGENT</span>
+          <span class="text-[10px] font-mono text-slate-500">v4.2.0-root</span>
+        </div>
+      </div>
+
+      <!-- Center: Multi-Session Tabs -->
+      <div id="eiygent-tabs-bar" class="flex items-center gap-1.5 overflow-x-auto flex-1 px-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Right: New Tab & Quick Run Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          onclick="EiygentApp.createTab()"
+          title="New Root Shell Tab (Ctrl+Shift+T)"
+          class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        </button>
+        <button
+          onclick="EiygentApp.clearActiveTerminal()"
+          title="Clear Terminal (Ctrl+L)"
+          class="px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[11px] font-mono text-slate-300 hover:text-white border border-slate-700/60 transition cursor-pointer">
+          clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Command Ribbon (Mobile & Desktop One-Tap Execution) -->
+    <div class="bg-[#0d121c] border-b border-slate-800/70 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 text-[11px] font-mono">
+      <span class="text-slate-500 uppercase tracking-wider text-[10px] mr-1 shrink-0">Quick Root:</span>
+      <button onclick="EiygentApp.runQuickCommand('help')" class="px-2 py-0.5 rounded bg-slate-800/70 hover:bg-emerald-500/20 hover:text-emerald-300 text-slate-300 border border-slate-700/60 transition shrink-0 cursor-pointer">help</button>
+      <button onclick="EiygentApp.runQuickCommand('ls -la /root/projects')" class="px-2 py-0.5 rounded bg-slate-800/70 hover:bg-emerald-500/20 hover:text-emerald-300 text-slate-300 border border-slate-700/60 transition shrink-0 cursor-pointer">ls -la projects</button>
+      <button onclick="EiygentApp.runQuickCommand('node /root/projects/crypto_bench.js')" class="px-2 py-0.5 rounded bg-slate-800/70 hover:bg-cyan-500/20 hover:text-cyan-300 text-cyan-300 border border-cyan-500/30 transition shrink-0 cursor-pointer">node crypto_bench.js</button>
+      <button onclick="EiygentApp.runQuickCommand('python3 /root/projects/neural_scan.py')" class="px-2 py-0.5 rounded bg-slate-800/70 hover:bg-amber-500/20 hover:text-amber-300 text-amber-300 border border-amber-500/30 transition shrink-0 cursor-pointer">python3 neural_scan.py</button>
+      <button onclick="EiygentApp.runQuickCommand('bash /root/projects/sys_audit.sh')" class="px-2 py-0.5 rounded bg-slate-800/70 hover:bg-purple-500/20 hover:text-purple-300 text-purple-300 border border-purple-500/30 transition shrink-0 cursor-pointer">bash sys_audit.sh</button>
+      <button onclick="EiygentApp.runQuickCommand('id && uname -a')" class="px-2 py-0.5 rounded bg-slate-800/70 hover:bg-rose-500/20 hover:text-rose-300 text-rose-300 border border-rose-500/30 transition shrink-0 cursor-pointer">id &amp;&amp; uname -a</button>
+      <button onclick="EiygentApp.runQuickCommand('top')" class="px-2 py-0.5 rounded bg-slate-800/70 hover:bg-emerald-500/20 hover:text-emerald-300 text-slate-300 border border-slate-700/60 transition shrink-0 cursor-pointer">top</button>
+    </div>
+
+    <!-- Main Terminal Viewport (Click anywhere to focus input) -->
+    <div
+      id="eiygent-viewport"
+      onclick="EiygentApp.focusInput(event)"
+      class="flex-1 overflow-y-auto p-3 sm:p-5 font-mono text-xs sm:text-[13.5px] leading-relaxed space-y-1.5 scroll-smooth cursor-text">
+      <!-- Terminal Output Lines Render Here -->
+      <div id="eiygent-output" class="space-y-1.5 break-words"></div>
+
+      <!-- Active Root Prompt Line -->
+      <div id="eiygent-prompt-row" class="flex items-start gap-2 pt-0.5">
+        <span id="eiygent-prompt-label" class="shrink-0 select-none font-semibold">
+          <span class="text-rose-400">Eiygent</span><span class="text-slate-500">@</span><span class="text-emerald-400">eiygent-os</span><span class="text-slate-500">:</span><span class="text-cyan-400">~</span><span class="text-rose-400 font-bold">#</span>
+        </span>
+        <div class="relative flex-1 min-w-0 flex items-center">
+          <input
+            id="eiygent-cmd-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Eiygent root terminal command input"
+            placeholder="Enter command, script, or 'help' (Tab to autocomplete)..."
+            class="w-full bg-transparent text-slate-100 placeholder-slate-600 focus:outline-none caret-emerald-400 font-mono text-xs sm:text-[13.5px]"
+          />
+        </div>
+      </div>
+
+      <!-- Autocomplete Suggestions Bar (Inline) -->
+      <div id="eiygent-autocomplete-hint" class="hidden pt-1 text-[11px] text-slate-400 flex flex-wrap gap-2"></div>
+    </div>
+
+    <!-- Bottom Status Telemetry Bar -->
+    <div class="bg-[#0e131f] border-t border-slate-800/80 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400 select-none shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="flex items-center gap-1.5 text-rose-400 font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+          user: Eiygent (uid=0, gid=0)
+        </span>
+        <span class="hidden sm:inline text-slate-600">|</span>
+        <span id="status-cwd" class="text-cyan-400">cwd: /root</span>
+        <span class="hidden md:inline text-slate-600">|</span>
+        <span class="hidden md:inline text-emerald-400">perms: rwxrwxrwx (ALL)</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="status-exec-mode" class="text-slate-400">shell: /bin/eiygent-sh</span>
+        <span class="text-slate-600">|</span>
+        <span id="status-clock" class="text-slate-300">00:00:00</span>
+      </div>
+    </div>
+  </div>
+  <!-- ===================================================================== -->
+  <!-- EMBEDDABLE COMPONENT END                                              -->
+  <!-- ===================================================================== -->
+
+  <!-- ===================================================================== -->
+  <!-- INTEGRATED NANO / CODE EDITOR & REPL MODAL                            -->
+  <!-- ===================================================================== -->
+  <div id="eiygent-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6">
+    <div class="w-full max-w-4xl rounded-2xl bg-[#0d121d] border border-slate-700/90 shadow-2xl flex flex-col overflow-hidden max-h-[90vh]">
+      <!-- Editor Header -->
+      <div class="bg-[#131a29] border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono text-[11px] font-semibold">EIYGENT IDE / NANO</span>
+          <input
+            id="editor-filepath-input"
+            type="text"
+            value="/root/projects/untitled.js"
+            class="bg-slate-900/90 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-500 w-56 sm:w-72"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="editor-lang-select" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 focus:outline-none">
+            <option value="js">JavaScript (Node/V8)</option>
+            <option value="py">Python 3 (Pyodide/VM)</option>
+            <option value="sh">Bash Root Script</option>
+            <option value="txt">Plain Text / Config</option>
+          </select>
+          <button
+            onclick="EiygentApp.saveAndRunEditor()"
+            class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold text-xs flex items-center gap-1 transition cursor-pointer">
+            <span>▶ Save &amp; Execute</span>
+          </button>
+          <button
+            onclick="EiygentApp.saveEditorOnly()"
+            class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition cursor-pointer">
+            Save
+          </button>
+          <button
+            onclick="EiygentApp.closeEditorModal()"
+            class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor Textarea -->
+      <div class="flex-1 flex flex-col min-h-[280px]">
+        <textarea
+          id="editor-code-textarea"
+          spellcheck="false"
+          class="w-full flex-1 bg-[#090d16] text-slate-100 font-mono text-xs sm:text-sm p-4 focus:outline-none resize-none leading-relaxed"
+          placeholder="// Write root JavaScript, Python, or Bash code here..."></textarea>
+      </div>
+
+      <!-- Editor Footer -->
+      <div class="bg-[#111723] border-t border-slate-800 px-4 py-2 flex items-center justify-between text-[11px] font-mono text-slate-400">
+        <span>Owner: Eiygent (root:root) • Permissions: 0777 (-rwxrwxrwx)</span>
+        <span id="editor-status-msg" class="text-emerald-400">Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STANDALONE EMBEDDABLE SNIPPET EXPORT MODAL                            -->
+  <!-- ===================================================================== -->
+  <div id="eiygent-embed-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6">
+    <div class="w-full max-w-3xl rounded-2xl bg-[#0d121d] border border-slate-700/90 shadow-2xl flex flex-col overflow-hidden max-h-[88vh]">
+      <div class="bg-[#131a29] border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span>Embed Eiygent Root Terminal Into Any Website</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">1-File Drop-In</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Copy this standalone widget snippet or save this entire page as <code class="text-cyan-300">eiygent-terminal.html</code> and embed via <code class="text-cyan-300">&lt;iframe&gt;</code> or direct HTML.</p>
+        </div>
+        <button onclick="EiygentApp.closeEmbedModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-300">Option 1: Direct Drop-In Container + Self-Contained Widget Snippet</span>
+          <button
+            id="btn-copy-embed-code"
+            onclick="EiygentApp.copyEmbedSnippet()"
+            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            Copy Full Embeddable Code
+          </button>
+        </div>
+
+        <textarea
+          id="embed-snippet-box"
+          readonly
+          rows="12"
+          class="w-full rounded-xl bg-[#070a11] border border-slate-800 p-3 font-mono text-[11px] text-emerald-300 focus:outline-none leading-relaxed"></textarea>
+
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 text-xs text-slate-300 space-y-1">
+          <div class="font-semibold text-white">Quick Integration Notes:</div>
+          <ul class="list-disc list-inside text-slate-400 space-y-1 text-[11px]">
+            <li><strong>Zero Backend Required:</strong> Runs completely client-side with virtual root filesystem persistence (<code class="text-slate-200">localStorage</code>), real V8 JavaScript execution, Pyodide/VM Python 3, and Bash scripting.</li>
+            <li><strong>Programmatic API:</strong> Call <code class="text-cyan-300">window.EiygentApp.exec('python3 /root/projects/neural_scan.py')</code> from anywhere on your host site to trigger commands automatically.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EIYGENT CORE KERNEL, VIRTUAL ROOT FS & EXECUTION ENGINE               -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Default Virtual Root Filesystem (UID 0, full rwxrwxrwx permissions)
+      const DEFAULT_FS = {
+        '/': { type: 'dir', perms: 'drwxr-xr-x', owner: 'Eiygent', group: 'root', mtime: 'Dec 14 19:00' },
+        '/root': { type: 'dir', perms: 'drwx------', owner: 'Eiygent', group: 'root', mtime: 'Dec 14 19:00' },
+        '/root/.bashrc': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'Eiygent',
+          group: 'root',
+          mtime: 'Dec 14 19:00',
+          content: '# Eiygent Root Shell Configuration\nexport USER=Eiygent\nexport UID=0\nexport HOME=/root\nexport PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\nalias ll="ls -la"\nalias cls="clear"\n'
+        },
+        '/root/README.md': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'Eiygent',
+          group: 'root',
+          mtime: 'Dec 14 19:05',
+          content: '# Eiygent OS — Root Web Terminal\nWelcome, Eiygent (UID 0). You have unrestricted root privileges across the virtual filesystem and multi-language execution engines.\n\nTry running the starter projects in /root/projects:\n  node /root/projects/crypto_bench.js\n  python3 /root/projects/neural_scan.py\n  bash /root/projects/sys_audit.sh\n\nOr open any file in the integrated editor:\n  edit /root/projects/neural_scan.py\n'
+        },
+        '/root/projects': { type: 'dir', perms: 'drwxrwxrwx', owner: 'Eiygent', group: 'root', mtime: 'Dec 14 19:10' },
+        '/root/projects/crypto_bench.js': {
+          type: 'file',
+          perms: '-rwxrwxrwx',
+          owner: 'Eiygent',
+          group: 'root',
+          mtime: 'Dec 14 19:12',
+          content: `// Eiygent Root JavaScript Benchmark & Cryptographic Hasher
+const start = performance.now();
+
+function fnv1aHash(str) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    hash ^= str.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+console.log("[EIYGENT-JS] Running V8 Native Root Execution...");
+const payloads = ["Eiygent::UID0", "KERNEL_RING_0", "UNRESTRICTED_SHELL", "NEURAL_MESH_V4"];
+payloads.forEach((p, idx) => {
+  console.log(\`  [\${idx + 1}] \${p.padEnd(20)} -> 0x\${fnv1aHash(p)}\`);
+});
+
+// Prime sieve stress test
+const limit = 50000;
+const sieve = new Uint8Array(limit + 1);
+let primes = 0;
+for (let i = 2; i <= limit; i++) {
+  if (!sieve[i]) {
+    primes++;
+    for (let j = i * i; j <= limit; j += i) sieve[j] = 1;
+  }
+}
+
+const elapsed = (performance.now() - start).toFixed(2);
+console.log(\`[EIYGENT-JS] Computed \${primes} primes <= \${limit} in \${elapsed}ms\`);
+`
+        },
+        '/root/projects/neural_scan.py': {
+          type: 'file',
+          perms: '-rwxrwxrwx',
+          owner: 'Eiygent',
+          group: 'root',
+          mtime: 'Dec 14 19:15',
+          content: `# Eiygent Root Python 3 Matrix & Telemetry Script
+import math
+
+print("[EIYGENT-PY] Initializing Python 3 Root Runtime (UID 0)...")
+
+nodes = [
+    {"id": "core-alpha", "load": 0.24, "latency_ms": 1.8},
+    {"id": "core-beta",  "load": 0.61, "latency_ms": 3.2},
+    {"id": "core-gamma", "load": 0.12, "latency_ms": 0.9},
+]
+
+for n in nodes:
+    score = round((1.0 - n["load"]) * 100 / math.sqrt(n["latency_ms"]), 2)
+    print(f"  Node {n['id']:<12} | Load: {int(n['load']*100):>2}% | Health Index: {score}")
+
+fib = [0, 1]
+for _ in range(10):
+    fib.append(fib[-1] + fib[-2])
+
+print("[EIYGENT-PY] Fibonacci Sequence:", fib)
+print("[EIYGENT-PY] Execution Complete with Exit Code 0.")
+`
+        },
+        '/root/projects/sys_audit.sh': {
+          type: 'file',
+          perms: '-rwxrwxrwx',
+          owner: 'Eiygent',
+          group: 'root',
+          mtime: 'Dec 14 19:18',
+          content: `#!/bin/bash
+# Eiygent Root System Audit Script
+echo "[EIYGENT-SH] Starting Root Privilege & Kernel Audit..."
+whoami
+id
+uname -a
+echo "[EIYGENT-SH] Inspecting /root/projects directory:"
+ls -la /root/projects
+echo "[EIYGENT-SH] All root capabilities verified: CAP_SYS_ADMIN, CAP_NET_RAW, CAP_DAC_OVERRIDE"
+`
+        },
+        '/etc': { type: 'dir', perms: 'drwxr-xr-x', owner: 'Eiygent', group: 'root', mtime: 'Dec 14 19:00' },
+        '/etc/passwd': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'Eiygent',
+          group: 'root',
+          mtime: 'Dec 14 19:00',
+          content: 'Eiygent:x:0:0:Eiygent Root Superuser:/root:/bin/eiygent-sh\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nsys:x:3:3:sys:/dev:/usr/sbin/nologin\n'
+        },
+        '/etc/shadow': {
+          type: 'file',
+          perms: '-rw-------',
+          owner: 'Eiygent',
+          group: 'root',
+          mtime: 'Dec 14 19:00',
+          content: 'Eiygent:$6$eiygent$9f8d7c6b5a4e3d2c1b0a9f8e7d6c5b4a:19700:0:99999:7:::\n'
+        },
+        '/etc/hostname': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'Eiygent',
+          group: 'root',
+          mtime: 'Dec 14 19:00',
+          content: 'eiygent-os\n'
+        },
+        '/usr': { type: 'dir', perms: 'drwxr-xr-x', owner: 'Eiygent', group: 'root', mtime: 'Dec 14 19:00' },
+        '/usr/bin': { type: 'dir', perms: 'drwxr-xr-x', owner: 'Eiygent', group: 'root', mtime: 'Dec 14 19:00' },
+        '/tmp': { type: 'dir', perms: 'drwxrwxrwt', owner: 'Eiygent', group: 'root', mtime: 'Dec 14 19:00' },
+        '/var': { type: 'dir', perms: 'drwxr-xr-x', owner: 'Eiygent', group: 'root', mtime: 'Dec 14 19:00' },
+        '/var/log': { type: 'dir', perms: 'drwxr-xr-x', owner: 'Eiygent', group: 'root', mtime: 'Dec 14 19:00' },
+        '/var/log/syslog': {
+          type: 'file',
+          perms: '-rw-r-----',
+          owner: 'Eiygent',
+          group: 'root',
+          mtime: 'Dec 14 19:20',
+          content: 'Dec 14 19:00:01 eiygent-os kernel: [0.000000] Eiygent Linux Kernel 6.11.0-eiygent-rt (x86_64) booted.\nDec 14 19:00:02 eiygent-os systemd[1]: Granted UID 0 root session to user Eiygent.\n'
+        }
+      };
+
+      const KNOWN_COMMANDS = [
+        'help', 'ls', 'll', 'cd', 'pwd', 'mkdir', 'touch', 'rm', 'rmdir', 'cp', 'mv',
+        'cat', 'head', 'tail', 'echo', 'printf', 'whoami', 'id', 'uname', 'hostname',
+        'chmod', 'chown', 'sudo', 'su', 'apt', 'apt-get', 'pkg', 'pip', 'npm',
+        'ps', 'top', 'htop', 'kill', 'env', 'export', 'set', 'unset', 'alias',
+        'date', 'uptime', 'df', 'free', 'neofetch', 'clear', 'cls', 'history',
+        'node', 'js', 'python', 'python3', 'py', 'bash', 'sh', 'edit', 'nano', 'vim',
+        'grep', 'wc', 'curl', 'ping', 'ifconfig', 'ip', 'netstat', 'resetfs'
+      ];
+
+      // Load or initialize persistent VFS
+      let VFS = {};
+      try {
+        const saved = localStorage.getItem('EIYGENT_VFS_V1');
+        VFS = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_FS));
+      } catch (e) {
+        VFS = JSON.parse(JSON.stringify(DEFAULT_FS));
+      }
+
+      function persistVFS() {
+        try {
+          localStorage.setItem('EIYGENT_VFS_V1', JSON.stringify(VFS));
+        } catch (e) {
+          // Ignore quota issues in restricted iframes
+        }
+      }
+
+      // Multi-tab state
+      let tabs = [];
+      let activeTabId = null;
+      let tabCounter = 1;
+
+      function createTabState(name) {
+        const id = 'tab-' + Date.now() + '-' + (tabCounter++);
+        return {
+          id,
+          title: name || `root@eiygent-${tabCounter - 1}`,
+          cwd: '/root',
+          history: [],
+          historyIndex: -1,
+          env: {
+            USER: 'Eiygent',
+            LOGNAME: 'Eiygent',
+            UID: '0',
+            EUID: '0',
+            HOME: '/root',
+            SHELL: '/bin/eiygent-sh',
+            HOSTNAME: 'eiygent-os',
+            TERM: 'xterm-256color',
+            PATH: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
+            EIYGENT_PRIVILEGES: 'ALL_UNRESTRICTED'
+          },
+          lines: []
+        };
+      }
+
+      function getActiveTab() {
+        return tabs.find(t => t.id === activeTabId) || tabs[0];
+      }
+
+      // Path utilities
+      function resolvePath(cwd, target) {
+        if (!target || target === '~') return '/root';
+        let raw = target;
+        if (raw.startsWith('~/')) {
+          raw = '/root/' + raw.slice(2);
+        } else if (!raw.startsWith('/')) {
+          raw = (cwd === '/' ? '' : cwd) + '/' + raw;
+        }
+        const parts = raw.split('/').filter(Boolean);
+        const stack = [];
+        for (const part of parts) {
+          if (part === '.') continue;
+          if (part === '..') {
+            stack.pop();
+          } else {
+            stack.push(part);
+          }
+        }
+        return '/' + stack.join('/');
+      }
+
+      function formatDisplayCwd(cwd) {
+        if (cwd === '/root') return '~';
+        if (cwd.startsWith('/root/')) return '~/' + cwd.slice(6);
+        return cwd;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Argument tokenizer supporting single/double quotes
+      function tokenizeArgs(input) {
+        const tokens = [];
+        let current = '';
+        let quote = null;
+        for (let i = 0; i < input.length; i++) {
+          const ch = input[i];
+          if (quote) {
+            if (ch === quote) {
+              quote = null;
+            } else if (ch === '\\' && quote === '"' && i + 1 < input.length) {
+              current += input[++i];
+            } else {
+              current += ch;
+            }
+          } else {
+            if (ch === '"' || ch === "'") {
+              quote = ch;
+            } else if (/\s/.test(ch)) {
+              if (current.length > 0) {
+                tokens.push(current);
+                current = '';
+              }
+            } else {
+              current += ch;
+            }
+          }
+        }
+        if (current.length > 0) tokens.push(current);
+        return tokens;
+      }
+
+      // Output rendering helpers
+      function appendOutput(tab, html, extraClass = '') {
+        tab.lines.push({ html, extraClass });
+        if (tab.lines.length > 500) {
+          tab.lines.shift();
+        }
+        if (tab.id === activeTabId) {
+          renderActiveOutput();
+        }
+      }
+
+      function appendText(tab, text, colorClass = 'text-slate-200') {
+        const escaped = escapeHtml(text);
+        appendOutput(tab, `<pre class="whitespace-pre-wrap font-mono ${colorClass}">${escaped}</pre>`);
+      }
+
+      function renderBanner(tab) {
+        const banner = `
+<div class="rounded-xl bg-gradient-to-r from-emerald-500/10 via-cyan-500/5 to-transparent border border-emerald-500/20 p-3 mb-2">
+  <pre class="text-[10px] sm:text-xs leading-tight text-emerald-400 font-bold overflow-x-auto">
+ ███████╗██╗██╗   ██╗ ██████╗ ███████╗███╗   ██╗████████╗
+ ██╔════╝██║╚██╗ ██╔╝██╔════╝ ██╔════╝████╗  ██║╚══██╔══╝
+ █████╗  ██║ ╚████╔╝ ██║  ███╗█████╗  ██╔██╗ ██║   ██║   
+ ██╔══╝  ██║  ╚██╔╝  ██║   ██║██╔══╝  ██║╚██╗██║   ██║   
+ ███████╗██║   ██║   ╚██████╔╝███████╗██║ ╚████║   ██║   
+ ╚══════╝╚═╝   ╚═╝    ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝   </pre>
+  <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-300">
+    <span><strong class="text-rose-400">User:</strong> Eiygent (uid=0, root)</span>
+    <span><strong class="text-cyan-400">Kernel:</strong> Linux 6.11.0-eiygent-rt</span>
+    <span><strong class="text-emerald-400">Privileges:</strong> UNRESTRICTED (ALL)</span>
+  </div>
+  <div class="mt-1.5 text-[11px] text-slate-400">
+    Type <span class="text-emerald-300 font-semibold">help</span> for commands, <span class="text-cyan-300 font-semibold">edit &lt;file&gt;</span> for IDE, or run <span class="text-amber-300 font-semibold">node</span> / <span class="text-amber-300 font-semibold">python3</span> / <span class="text-amber-300 font-semibold">bash</span> scripts directly.
+  </div>
+</div>`;
+        appendOutput(tab, banner);
+      }
+
+      // ===================================================================
+      // ADVANCED CODE EXECUTION ENGINES (JavaScript, Python 3, Bash)
+      // ===================================================================
+      async function executeJavaScriptCode(tab, code, label = 'inline-js') {
+        const logs = [];
+        const customConsole = {
+          log: (...args) => logs.push({ type: 'log', text: args.map(formatJsVal).join(' ') }),
+          info: (...args) => logs.push({ type: 'info', text: args.map(formatJsVal).join(' ') }),
+          warn: (...args) => logs.push({ type: 'warn', text: '[WARN] ' + args.map(formatJsVal).join(' ') }),
+          error: (...args) => logs.push({ type: 'error', text: '[ERROR] ' + args.map(formatJsVal).join(' ') }),
+          table: (data) => logs.push({ type: 'log', text: JSON.stringify(data, null, 2) }),
+        };
+
+        // Provide lightweight virtual fs/process/os helpers inside JS sandbox
+        const virtualProcess = {
+          uid: 0,
+          gid: 0,
+          user: 'Eiygent',
+          cwd: () => tab.cwd,
+          env: { ...tab.env },
+          platform: 'linux',
+          arch: 'x64',
+          version: 'v22.9.0-eiygent'
+        };
+
+        const virtualFs = {
+          readFileSync: (p) => {
+            const rp = resolvePath(tab.cwd, p);
+            if (!VFS[rp] || VFS[rp].type !== 'file') throw new Error(`ENOENT: no such file '${p}'`);
+            return VFS[rp].content;
+          },
+          writeFileSync: (p, data) => {
+            const rp = resolvePath(tab.cwd, p);
+            VFS[rp] = {
+              type: 'file',
+              perms: '-rwxrwxrwx',
+              owner: 'Eiygent',
+              group: 'root',
+              mtime: getFormattedDate(),
+              content: String(data)
+            };
+            persistVFS();
+          },
+          readdirSync: (p = '.') => {
+            const rp = resolvePath(tab.cwd, p);
+            return listDirectoryEntries(rp).map(e => e.name);
+          }
+        };
+
+        try {
+          const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+          const fn = new AsyncFunction('console', 'process', 'fs', code);
+          const result = await fn(customConsole, virtualProcess, virtualFs);
+          for (const entry of logs) {
+            const cls = entry.type === 'error' ? 'text-rose-400' : entry.type === 'warn' ? 'text-amber-300' : 'text-cyan-200';
+            appendText(tab, entry.text, cls);
+          }
+          if (result !== undefined && logs.length === 0) {
+            appendText(tab, '=> ' + formatJsVal(result), 'text-emerald-300');
+          }
+        } catch (err) {
+          for (const entry of logs) {
+            appendText(tab, entry.text, 'text-cyan-200');
+          }
+          appendText(tab, `Uncaught ${err.name || 'Error'} (${label}): ${err.message}`, 'text-rose-400');
+        }
+      }
+
+      function formatJsVal(v) {
+        if (typeof v === 'string') return v;
+        if (v === null) return 'null';
+        if (v === undefined) return 'undefined';
+        if (typeof v === 'object') {
+          try {
+            return JSON.stringify(v, null, 2);
+          } catch (e) {
+            return String(v);
+          }
+        }
+        return String(v);
+      }
+
+      async function executePythonCode(tab, code) {
+        // 1. If Pyodide WASM Python 3 has finished loading, run genuine CPython 3.11!
+        if (window.EIYGENT_PYODIDE) {
+          try {
+            const py = window.EIYGENT_PYODIDE;
+            py.runPython(`
+import sys, io
+_eiygent_stdout = io.StringIO()
+_eiygent_stderr = io.StringIO()
+sys.stdout = _eiygent_stdout
+sys.stderr = _eiygent_stderr
+`);
+            await py.runPythonAsync(code);
+            const out = py.runPython('_eiygent_stdout.getvalue()');
+            const err = py.runPython('_eiygent_stderr.getvalue()');
+            if (out) appendText(tab, out.replace(/\n$/, ''), 'text-amber-200');
+            if (err) appendText(tab, err.replace(/\n$/, ''), 'text-rose-400');
+            return;
+          } catch (pyErr) {
+            appendText(tab, String(pyErr), 'text-rose-400');
+            return;
+          }
+        }
+
+        // 2. Built-in High-Speed Python AST/Interpreter Fallback (supports print, f-strings, math, loops, lists, dicts, functions)
+        try {
+          const outputLines = runBuiltinPythonFallback(code);
+          if (outputLines.length > 0) {
+            appendText(tab, outputLines.join('\n'), 'text-amber-200');
+          }
+        } catch (e) {
+          appendText(tab, `Traceback (most recent call last):\n  File "<eiygent-py>", line 1\nRuntimeError: ${e.message}`, 'text-rose-400');
+        }
+      }
+
+      // Lightweight client-side Python interpreter for instant zero-latency execution before WASM finishes loading
+      function runBuiltinPythonFallback(code) {
+        const out = [];
+        const env = {
+          math: {
+            sqrt: Math.sqrt,
+            sin: Math.sin,
+            cos: Math.cos,
+            pi: Math.PI,
+            floor: Math.floor,
+            ceil: Math.ceil,
+            pow: Math.pow
+          },
+          len: (x) => x.length,
+          int: (x) => Math.trunc(Number(x)),
+          float: (x) => Number(x),
+          str: (x) => String(x),
+          round: (n, d = 0) => Number(Number(n).toFixed(d)),
+          range: (a, b) => {
+            const start = b === undefined ? 0 : a;
+            const end = b === undefined ? a : b;
+            const arr = [];
+            for (let i = start; i < end; i++) arr.push(i);
+            return arr;
+          }
+        };
+
+        // Transpile clean Python subset to JS safely for immediate execution
+        const rawLines = code.split('\n');
+        const jsLines = [
+          'const print = (...a) => __out.push(a.map(v => Array.isArray(v) ? JSON.stringify(v) : (typeof v === "object" && v !== null ? JSON.stringify(v) : String(v))).join(" "));',
+          'const { math, len, int, float, str, round, range } = __env;'
+        ];
+
+        const indentStack = [0];
+        for (let rawLine of rawLines) {
+          const trimmed = rawLine.trim();
+          if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('import ')) continue;
+          const indent = rawLine.search(/\S/);
+          while (indent < indentStack[indentStack.length - 1]) {
+            indentStack.pop();
+            jsLines.push('}');
+          }
+
+          let line = trimmed;
+          // Convert Python f-strings: f"Hello {x}" -> `Hello ${x}`
+          line = line.replace(/\bf(["'])(.*?)\1/g, (_, q, inner) => {
+            const converted = inner.replace(/\{([^}]+)\}/g, (_, expr) => {
+              // Strip Python format specifiers like :<12 or :>2
+              const cleanExpr = expr.split(':')[0];
+              return '${' + cleanExpr + '}';
+            });
+            return '`' + converted + '`';
+          });
+
+          // Python True/False/None
+          line = line.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null');
+
+          if (line.startsWith('for ') && line.endsWith(':')) {
+            const m = line.match(/^for\s+([a-zA-Z0-9_]+)\s+in\s+(.+):$/);
+            if (m) {
+              jsLines.push(`for (let ${m[1]} of ${m[2]}) {`);
+              indentStack.push(indent + 2);
+              continue;
+            }
+          }
+          if (line.startsWith('if ') && line.endsWith(':')) {
+            const cond = line.slice(3, -1);
+            jsLines.push(`if (${cond}) {`);
+            indentStack.push(indent + 2);
+            continue;
+          }
+          if (line.startsWith('def ') && line.endsWith(':')) {
+            const m = line.match(/^def\s+([a-zA-Z0-9_]+)\((.*?)\):$/);
+            if (m) {
+              jsLines.push(`function ${m[1]}(${m[2]}) {`);
+              indentStack.push(indent + 2);
+              continue;
+            }
+          }
+
+          // Assignment vs statement
+          if (/^[a-zA-Z_][a-zA-Z0-9_]*\s*=[^=]/.test(line)) {
+            const varName = line.split('=')[0].trim();
+            jsLines.push(`var ${varName}; ${line};`);
+          } else {
+            jsLines.push(`${line};`);
+          }
+        }
+        while (indentStack.length > 1) {
+          indentStack.pop();
+          jsLines.push('}');
+        }
+
+        const runner = new Function('__out', '__env', jsLines.join('\n'));
+        runner(out, env);
+        return out;
+      }
+
+      async function executeBashScript(tab, scriptContent) {
+        const lines = scriptContent.split('\n');
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line || line.startsWith('#')) continue;
+          await runCommandLine(tab, line, true);
+        }
+      }
+
+      // ===================================================================
+      // LINUX ROOT SHELL COMMAND INTERPRETER
+      // ===================================================================
+      function listDirectoryEntries(dirPath) {
+        const prefix = dirPath === '/' ? '/' : dirPath + '/';
+        const entries = [];
+        for (const key of Object.keys(VFS)) {
+          if (key === dirPath) continue;
+          if (key.startsWith(prefix)) {
+            const rest = key.slice(prefix.length);
+            if (!rest.includes('/')) {
+              entries.push({ name: rest, path: key, node: VFS[key] });
+            }
+          }
+        }
+        entries.sort((a, b) => {
+          if (a.node.type !== b.node.type) return a.node.type === 'dir' ? -1 : 1;
+          return a.name.localeCompare(b.name);
+        });
+        return entries;
+      }
+
+      function getFormattedDate() {
+        const d = new Date();
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, ' ')} ${hh}:${mm}`;
+      }
+
+      async function runCommandLine(tab, rawInput, isSubshell = false) {
+        const trimmed = rawInput.trim();
+        if (!trimmed) return;
+
+        // Support chaining with && or ;
+        if (!isSubshell && (trimmed.includes(' && ') || trimmed.includes(' ; '))) {
+          const parts = trimmed.split(/\s*(?:&&|;)\s*/);
+          for (const part of parts) {
+            if (part.trim()) await runCommandLine(tab, part.trim(), true);
+          }
+          return;
+        }
+
+        // Support output redirection > and >>
+        let redirectMode = null;
+        let redirectTarget = null;
+        let commandPart = trimmed;
+
+        const redirMatch = trimmed.match(/^(.*?)\s*(>>|>)\s*([^\s]+)$/);
+        if (redirMatch && !trimmed.startsWith('node -e') && !trimmed.startsWith('python')) {
+          commandPart = redirMatch[1].trim();
+          redirectMode = redirMatch[2];
+          redirectTarget = redirMatch[3];
+        }
+
+        const tokens = tokenizeArgs(commandPart);
+        if (tokens.length === 0) return;
+
+        let cmd = tokens[0];
+        let args = tokens.slice(1);
+
+        // Transparently elevate sudo / su as Eiygent already possesses UID 0 root
+        if (cmd === 'sudo') {
+          if (args.length === 0) {
+            appendText(tab, 'usage: sudo <command> (Note: Eiygent already holds full UID 0 root privileges)', 'text-amber-300');
+            return;
+          }
+          cmd = args[0];
+          args = args.slice(1);
+        }
+
+        // Capture output if redirected
+        const captured = [];
+        const outFn = (text, colorClass = 'text-slate-200') => {
+          if (redirectMode) {
+            captured.push(text);
+          } else {
+            appendText(tab, text, colorClass);
+          }
+        };
+
+        switch (cmd) {
+          case 'help': {
+            const helpHtml = `
+<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-2 text-xs">
+  <div class="text-emerald-400 font-bold uppercase tracking-wider">Eiygent Root Shell (UID 0) — Command Reference</div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-slate-300">
+    <div><span class="text-cyan-300 font-semibold">Filesystem &amp; Root Ops:</span><br/>
+      <code class="text-emerald-300">ls [-la]</code>, <code class="text-emerald-300">cd</code>, <code class="text-emerald-300">pwd</code>, <code class="text-emerald-300">mkdir</code>, <code class="text-emerald-300">touch</code>, <code class="text-emerald-300">rm [-rf]</code>, <code class="text-emerald-300">cp</code>, <code class="text-emerald-300">mv</code>, <code class="text-emerald-300">cat</code>, <code class="text-emerald-300">echo</code>, <code class="text-emerald-300">chmod</code>, <code class="text-emerald-300">chown</code>
+    </div>
+    <div><span class="text-amber-300 font-semibold">Advanced Coding &amp; Execution:</span><br/>
+      <code class="text-amber-200">node &lt;file.js | -e "code"&gt;</code> — Run V8 JavaScript<br/>
+      <code class="text-amber-200">python3 &lt;file.py | -c "code"&gt;</code> — Run Python 3<br/>
+      <code class="text-amber-200">bash &lt;file.sh&gt;</code> — Execute Root Shell Script<br/>
+      <code class="text-amber-200">edit &lt;file&gt;</code> — Open Integrated Code IDE
+    </div>
+    <div><span class="text-rose-300 font-semibold">System &amp; Kernel Telemetry:</span><br/>
+      <code class="text-rose-200">whoami</code>, <code class="text-rose-200">id</code>, <code class="text-rose-200">uname -a</code>, <code class="text-rose-200">ps</code>, <code class="text-rose-200">top</code>, <code class="text-rose-200">env</code>, <code class="text-rose-200">neofetch</code>, <code class="text-rose-200">apt install &lt;pkg&gt;</code>
+    </div>
+    <div><span class="text-purple-300 font-semibold">Shell Controls:</span><br/>
+      <code class="text-purple-200">clear</code>, <code class="text-purple-200">history</code>, <code class="text-purple-200">resetfs</code> (Restore default /root), <kbd class="px-1 bg-slate-800 rounded">Tab</kbd> Autocomplete, <kbd class="px-1 bg-slate-800 rounded">↑/↓</kbd> History
+    </div>
+  </div>
+</div>`;
+            appendOutput(tab, helpHtml);
+            break;
+          }
+
+          case 'whoami':
+            outFn('Eiygent', 'text-rose-400 font-bold');
+            break;
+
+          case 'id':
+            outFn('uid=0(Eiygent) gid=0(root) groups=0(root),1(daemon),2(bin),3(sys),4(adm),27(sudo),999(eiygent-kernel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023', 'text-emerald-300');
+            break;
+
+          case 'uname': {
+            if (args.includes('-a')) {
+              outFn('Linux eiygent-os 6.11.0-eiygent-rt #1 SMP PREEMPT_DYNAMIC Root-Unrestricted x86_64 GNU/Linux');
+            } else {
+              outFn('Linux');
+            }
+            break;
+          }
+
+          case 'hostname':
+            outFn(tab.env.HOSTNAME || 'eiygent-os');
+            break;
+
+          case 'pwd':
+            outFn(tab.cwd, 'text-cyan-300');
+            break;
+
+          case 'cd': {
+            const target = args[0] || '/root';
+            const resolved = resolvePath(tab.cwd, target);
+            const node = VFS[resolved];
+            if (!node) {
+              outFn(`bash: cd: ${target}: No such file or directory`, 'text-rose-400');
+            } else if (node.type !== 'dir') {
+              outFn(`bash: cd: ${target}: Not a directory`, 'text-rose-400');
+            } else {
+              tab.cwd = resolved;
+              updatePromptUI();
+            }
+            break;
+          }
+
+          case 'll':
+            args = ['-la', ...args];
+            // fallthrough to ls
+          case 'ls': {
+            const flags = args.filter(a => a.startsWith('-')).join('');
+            const showAll = flags.includes('a');
+            const longFmt = flags.includes('l');
+            const pathArgs = args.filter(a => !a.startsWith('-'));
+            const targetPath = resolvePath(tab.cwd, pathArgs[0] || tab.cwd);
+            const targetNode = VFS[targetPath];
+
+            if (!targetNode) {
+              outFn(`ls: cannot access '${pathArgs[0]}': No such file or directory`, 'text-rose-400');
+              break;
+            }
+
+            if (targetNode.type === 'file') {
+              if (longFmt) {
+                outFn(`${targetNode.perms} 1 ${targetNode.owner} ${targetNode.group} ${String(targetNode.content.length).padStart(6, ' ')} ${targetNode.mtime} ${pathArgs[0]}`);
+              } else {
+                outFn(pathArgs[0]);
+              }
+              break;
+            }
+
+            let entries = listDirectoryEntries(targetPath);
+            if (!showAll) {
+              entries = entries.filter(e => !e.name.startsWith('.'));
+            }
+
+            if (longFmt) {
+              const lines = [`total ${entries.length * 4}`];
+              if (showAll) {
+                lines.push(`drwxr-xr-x 1 Eiygent root   4096 Dec 14 19:00 .`);
+                lines.push(`drwxr-xr-x 1 Eiygent root   4096 Dec 14 19:00 ..`);
+              }
+              for (const item of entries) {
+                const size = item.node.type === 'dir' ? 4096 : (item.node.content ? item.node.content.length : 0);
+                const suffix = item.node.type === 'dir' ? '/' : (item.node.perms.includes('x') ? '*' : '');
+                lines.push(`${item.node.perms} 1 ${item.node.owner.padEnd(7, ' ')} ${item.node.group.padEnd(5, ' ')} ${String(size).padStart(6, ' ')} ${item.node.mtime} ${item.name}${suffix}`);
+              }
+              outFn(lines.join('\n'), 'text-slate-200');
+            } else {
+              if (redirectMode) {
+                outFn(entries.map(e => e.name).join('\n'));
+              } else if (entries.length > 0) {
+                const htmlItems = entries.map(e => {
+                  if (e.node.type === 'dir') return `<span class="text-cyan-400 font-bold">${escapeHtml(e.name)}/</span>`;
+                  if (e.node.perms.includes('x')) return `<span class="text-emerald-400 font-semibold">${escapeHtml(e.name)}*</span>`;
+                  return `<span class="text-slate-200">${escapeHtml(e.name)}</span>`;
+                }).join('   ');
+                appendOutput(tab, `<div class="flex flex-wrap gap-x-5 gap-y-1">${htmlItems}</div>`);
+              }
+            }
+            break;
+          }
+
+          case 'mkdir': {
+            const dirs = args.filter(a => !a.startsWith('-'));
+            if (dirs.length === 0) {
+              outFn('mkdir: missing operand', 'text-rose-400');
+              break;
+            }
+            for (const d of dirs) {
+              const rp = resolvePath(tab.cwd, d);
+              if (VFS[rp]) {
+                if (!args.includes('-p')) outFn(`mkdir: cannot create directory '${d}': File exists`, 'text-rose-400');
+              } else {
+                VFS[rp] = {
+                  type: 'dir',
+                  perms: 'drwxrwxrwx',
+                  owner: 'Eiygent',
+                  group: 'root',
+                  mtime: getFormattedDate()
+                };
+              }
+            }
+            persistVFS();
+            break;
+          }
+
+          case 'touch': {
+            if (args.length === 0) {
+              outFn('touch: missing file operand', 'text-rose-400');
+              break;
+            }
+            for (const f of args) {
+              const rp = resolvePath(tab.cwd, f);
+              if (!VFS[rp]) {
+                VFS[rp] = {
+                  type: 'file',
+                  perms: '-rwxrwxrwx',
+                  owner: 'Eiygent',
+                  group: 'root',
+                  mtime: getFormattedDate(),
+                  content: ''
+                };
+              } else {
+                VFS[rp].mtime = getFormattedDate();
+              }
+            }
+            persistVFS();
+            break;
+          }
+
+          case 'rm':
+          case 'rmdir': {
+            const targets = args.filter(a => !a.startsWith('-'));
+            if (targets.length === 0) {
+              outFn(`${cmd}: missing operand`, 'text-rose-400');
+              break;
+            }
+            for (const t of targets) {
+              const rp = resolvePath(tab.cwd, t);
+              if (rp === '/') {
+                outFn('rm: refusing to unlink root mount / (protected kernel node)', 'text-rose-400');
+                continue;
+              }
+              if (!VFS[rp]) {
+                if (!args.includes('-f') && !args.includes('-rf')) {
+                  outFn(`rm: cannot remove '${t}': No such file or directory`, 'text-rose-400');
+                }
+                continue;
+              }
+              // Delete node and any children
+              for (const k of Object.keys(VFS)) {
+                if (k === rp || k.startsWith(rp + '/')) {
+                  delete VFS[k];
+                }
+              }
+            }
+            persistVFS();
+            break;
+          }
+
+          case 'cp': {
+            if (args.length < 2) {
+              outFn('cp: missing destination file operand', 'text-rose-400');
+              break;
+            }
+            const src = resolvePath(tab.cwd, args[0]);
+            const dst = resolvePath(tab.cwd, args[1]);
+            if (!VFS[src]) {
+              outFn(`cp: cannot stat '${args[0]}': No such file or directory`, 'text-rose-400');
+              break;
+            }
+            VFS[dst] = JSON.parse(JSON.stringify(VFS[src]));
+            VFS[dst].mtime = getFormattedDate();
+            persistVFS();
+            break;
+          }
+
+          case 'mv': {
+            if (args.length < 2) {
+              outFn('mv: missing destination file operand', 'text-rose-400');
+              break;
+            }
+            const src = resolvePath(tab.cwd, args[0]);
+            const dst = resolvePath(tab.cwd, args[1]);
+            if (!VFS[src]) {
+              outFn(`mv: cannot stat '${args[0]}': No such file or directory`, 'text-rose-400');
+              break;
+            }
+            VFS[dst] = VFS[src];
+            VFS[dst].mtime = getFormattedDate();
+            delete VFS[src];
+            persistVFS();
+            break;
+          }
+
+          case 'cat': {
+            if (args.length === 0) {
+              outFn('cat: missing file operand', 'text-rose-400');
+              break;
+            }
+            for (const f of args) {
+              const rp = resolvePath(tab.cwd, f);
+              if (!VFS[rp]) {
+                outFn(`cat: ${f}: No such file or directory`, 'text-rose-400');
+              } else if (VFS[rp].type === 'dir') {
+                outFn(`cat: ${f}: Is a directory`, 'text-rose-400');
+              } else {
+                outFn(VFS[rp].content.replace(/\n$/, ''), 'text-slate-200');
+              }
+            }
+            break;
+          }
+
+          case 'echo':
+          case 'printf': {
+            const expanded = args.map(a => a.replace(/\$([A-Z_][A-Z0-9_]*)/g, (_, k) => tab.env[k] || '')).join(' ');
+            outFn(expanded);
+            break;
+          }
+
+          case 'chmod': {
+            if (args.length < 2) {
+              outFn('chmod: missing operand', 'text-rose-400');
+              break;
+            }
+            const mode = args[0];
+            const rp = resolvePath(tab.cwd, args[1]);
+            if (!VFS[rp]) {
+              outFn(`chmod: cannot access '${args[1]}': No such file or directory`, 'text-rose-400');
+              break;
+            }
+            const prefix = VFS[rp].type === 'dir' ? 'd' : '-';
+            if (mode === '+x' || mode === '777' || mode === '0777') {
+              VFS[rp].perms = prefix + 'rwxrwxrwx';
+            } else if (mode === '755') {
+              VFS[rp].perms = prefix + 'rwxr-xr-x';
+            } else if (mode === '644') {
+              VFS[rp].perms = prefix + 'rw-r--r--';
+            } else if (mode === '600') {
+              VFS[rp].perms = prefix + 'rw-------';
+            }
+            persistVFS();
+            break;
+          }
+
+          case 'chown': {
+            if (args.length < 2) {
+              outFn('chown: missing operand', 'text-rose-400');
+              break;
+            }
+            const [owner, group] = args[0].split(':');
+            const rp = resolvePath(tab.cwd, args[1]);
+            if (!VFS[rp]) {
+              outFn(`chown: cannot access '${args[1]}': No such file or directory`, 'text-rose-400');
+              break;
+            }
+            if (owner) VFS[rp].owner = owner;
+            if (group) VFS[rp].group = group;
+            persistVFS();
+            break;
+          }
+
+          case 'env': {
+            const envLines = Object.entries(tab.env).map(([k, v]) => `${k}=${v}`);
+            outFn(envLines.join('\n'), 'text-cyan-200');
+            break;
+          }
+
+          case 'export': {
+            for (const pair of args) {
+              const idx = pair.indexOf('=');
+              if (idx > 0) {
+                const k = pair.slice(0, idx);
+                const v = pair.slice(idx + 1);
+                tab.env[k] = v;
+              }
+            }
+            break;
+          }
+
+          case 'ps': {
+            const psOut = [
+              '  PID TTY          TIME CMD',
+              '    1 ?        00:00:01 eiygent-init (root)',
+              '   42 pts/0    00:00:00 eiygent-sh',
+              '  108 ?        00:00:02 v8-isolate-daemon',
+              '  144 ?        00:00:03 py3-wasm-runtime',
+              '  219 pts/0    00:00:00 ps'
+            ].join('\n');
+            outFn(psOut, 'text-emerald-200');
+            break;
+          }
+
+          case 'top':
+          case 'htop': {
+            const topOut = [
+              `top - ${new Date().toTimeString().split(' ')[0]} up 14 days,  3:42,  1 user (Eiygent),  load average: 0.14, 0.18, 0.11`,
+              'Tasks:   5 total,   1 running,   4 sleeping,   0 stopped,   0 zombie',
+              '%Cpu(s):  3.2 us,  1.1 sy,  0.0 ni, 95.7 id,  0.0 wa,  0.0 hi,  0.0 si',
+              'MiB Mem :  16384.0 total,  12940.4 free,   1842.1 used,   1601.5 buff/cache',
+              '',
+              '  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND',
+              '    1 Eiygent   20   0  168420  14200   9840 S   0.3   0.1   0:01.42 eiygent-init',
+              '  108 Eiygent   20   0  842100  94120  42100 S   1.7   0.6   0:04.19 v8-js-engine',
+              '  144 Eiygent   20   0  612040  78400  31020 S   1.2   0.5   0:03.08 python3-vm',
+              '   42 Eiygent   20   0   42180   8420   6120 R   0.4   0.1   0:00.85 eiygent-sh'
+            ].join('\n');
+            outFn(topOut, 'text-cyan-200');
+            break;
+          }
+
+          case 'neofetch': {
+            const neo = `
+       .---.         Eiygent@eiygent-os
+      /     \\        ------------------
+      \\.@-@./        OS: Eiygent Linux Root Edition x86_64
+      /\`\\_/\`\\        Host: Web-Sandbox Ring-0 Virtualizer
+     //  _  \\\\       Kernel: 6.11.0-eiygent-rt
+    | \\     )|_      Uptime: 14 days, 3 hours, 42 mins
+   /\`\\_\`>  <_/ \\     Shell: eiygent-sh 4.2.0 (UID 0)
+   \\__/'---'\\__/     Runtimes: V8 JavaScript, Python 3.11, Bash
+                     Permissions: ALL / UNRESTRICTED`;
+            outFn(neo, 'text-emerald-300');
+            break;
+          }
+
+          case 'apt':
+          case 'apt-get':
+          case 'pkg': {
+            const sub = args[0] || 'help';
+            const pkgName = args[1] || 'coreutils';
+            if (sub === 'update') {
+              outFn('Hit:1 https://repo.eiygent.os/root stable InRelease\nReading package lists... Done\nAll root repositories are up to date.', 'text-emerald-300');
+            } else if (sub === 'install') {
+              outFn(`Reading package lists... Done\nBuilding dependency tree... Done\nThe following NEW packages will be installed:\n  ${pkgName}\nUnpacking ${pkgName} (4.2.0-eiygent) ...\nSetting up ${pkgName} with root capabilities ...\nDone.`, 'text-emerald-300');
+            } else {
+              outFn('Usage: apt [update | install <package>]', 'text-slate-300');
+            }
+            break;
+          }
+
+          case 'date':
+            outFn(new Date().toString());
+            break;
+
+          case 'history':
+            outFn(tab.history.map((h, i) => `  ${String(i + 1).padStart(3, ' ')}  ${h}`).join('\n'));
+            break;
+
+          case 'clear':
+          case 'cls':
+            tab.lines = [];
+            if (tab.id === activeTabId) renderActiveOutput();
+            break;
+
+          case 'resetfs':
+            VFS = JSON.parse(JSON.stringify(DEFAULT_FS));
+            persistVFS();
+            tab.cwd = '/root';
+            updatePromptUI();
+            outFn('[EIYGENT-FS] Virtual root filesystem restored to factory state.', 'text-emerald-400');
+            break;
+
+          // ===============================================================
+          // ADVANCED CODING COMMANDS: node, python3, bash, edit
+          // ===============================================================
+          case 'node':
+          case 'js': {
+            if (args.length === 0) {
+              outFn('Usage: node <script.js>  OR  node -e "console.log(2 + 2)"', 'text-amber-300');
+              break;
+            }
+            if (args[0] === '-e' || args[0] === '--eval') {
+              const inlineCode = args.slice(1).join(' ');
+              await executeJavaScriptCode(tab, inlineCode, 'eval');
+            } else {
+              const rp = resolvePath(tab.cwd, args[0]);
+              if (!VFS[rp] || VFS[rp].type !== 'file') {
+                outFn(`node: can't open file '${args[0]}': No such file or directory`, 'text-rose-400');
+              } else {
+                await executeJavaScriptCode(tab, VFS[rp].content, args[0]);
+              }
+            }
+            break;
+          }
+
+          case 'python':
+          case 'python3':
+          case 'py': {
+            if (args.length === 0) {
+              outFn('Usage: python3 <script.py>  OR  python3 -c "print(sum(range(10)))"', 'text-amber-300');
+              break;
+            }
+            if (args[0] === '-c') {
+              const inlinePy = args.slice(1).join(' ');
+              await executePythonCode(tab, inlinePy);
+            } else {
+              const rp = resolvePath(tab.cwd, args[0]);
+              if (!VFS[rp] || VFS[rp].type !== 'file') {
+                outFn(`python3: can't open file '${args[0]}': [Errno 2] No such file or directory`, 'text-rose-400');
+              } else {
+                await executePythonCode(tab, VFS[rp].content);
+              }
+            }
+            break;
+          }
+
+          case 'bash':
+          case 'sh': {
+            if (args.length === 0) {
+              outFn('Usage: bash <script.sh>', 'text-amber-300');
+              break;
+            }
+            const rp = resolvePath(tab.cwd, args[0]);
+            if (!VFS[rp] || VFS[rp].type !== 'file') {
+              outFn(`bash: ${args[0]}: No such file or directory`, 'text-rose-400');
+            } else {
+              await executeBashScript(tab, VFS[rp].content);
+            }
+            break;
+          }
+
+          case 'edit':
+          case 'nano':
+          case 'vim':
+          case 'code': {
+            const targetFile = args[0] ? resolvePath(tab.cwd, args[0]) : resolvePath(tab.cwd, 'script.js');
+            window.EiygentApp.openEditorModal(targetFile);
+            break;
+          }
+
+          default: {
+            // Allow direct execution of executable scripts like ./crypto_bench.js or /root/projects/neural_scan.py
+            if (cmd.startsWith('./') || cmd.startsWith('/')) {
+              const rp = resolvePath(tab.cwd, cmd);
+              if (VFS[rp] && VFS[rp].type === 'file') {
+                if (rp.endsWith('.js')) {
+                  await executeJavaScriptCode(tab, VFS[rp].content, cmd);
+                } else if (rp.endsWith('.py')) {
+                  await executePythonCode(tab, VFS[rp].content);
+                } else {
+                  await executeBashScript(tab, VFS[rp].content);
+                }
+                break;
+              }
+            }
+            outFn(`eiygent-sh: ${cmd}: command not found (type 'help' for available commands)`, 'text-rose-400');
+          }
+        }
+
+        // Handle file redirection (> or >>)
+        if (redirectMode && redirectTarget) {
+          const rp = resolvePath(tab.cwd, redirectTarget);
+          const payload = captured.join('\n') + '\n';
+          if (redirectMode === '>>' && VFS[rp] && VFS[rp].type === 'file') {
+            VFS[rp].content += payload;
+            VFS[rp].mtime = getFormattedDate();
+          } else {
+            VFS[rp] = {
+              type: 'file',
+              perms: '-rwxrwxrwx',
+              owner: 'Eiygent',
+              group: 'root',
+              mtime: getFormattedDate(),
+              content: payload
+            };
+          }
+          persistVFS();
+        }
+      }
+
+      // ===================================================================
+      // UI RENDERING & INTERACTION CONTROLLER
+      // ===================================================================
+      function renderTabs() {
+        const bar = document.getElementById('eiygent-tabs-bar');
+        if (!bar) return;
+        bar.innerHTML = tabs.map(t => {
+          const isActive = t.id === activeTabId;
+          return `
+            <div
+              onclick="EiygentApp.switchTab('${t.id}')"
+              class="group flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-mono cursor-pointer transition shrink-0 ${
+                isActive
+                  ? 'bg-[#1a2234] text-emerald-300 border border-emerald-500/30 shadow-sm'
+                  : 'bg-slate-900/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
+              }">
+              <span class="text-rose-400 font-bold">#</span>
+              <span>${escapeHtml(t.title)}</span>
+              ${tabs.length > 1 ? `<button onclick="event.stopPropagation(); EiygentApp.closeTab('${t.id}')" class="text-slate-500 hover:text-rose-400 ml-1 cursor-pointer">×</button>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderActiveOutput() {
+        const tab = getActiveTab();
+        const outEl = document.getElementById('eiygent-output');
+        const viewport = document.getElementById('eiygent-viewport');
+        if (!outEl || !tab) return;
+
+        outEl.innerHTML = tab.lines.map(item => `<div class="${item.extraClass || ''}">${item.html}</div>`).join('');
+        updatePromptUI();
+
+        if (viewport) {
+          viewport.scrollTop = viewport.scrollHeight;
+        }
+      }
+
+      function updatePromptUI() {
+        const tab = getActiveTab();
+        if (!tab) return;
+        const disp = formatDisplayCwd(tab.cwd);
+        const promptLabel = document.getElementById('eiygent-prompt-label');
+        const statusCwd = document.getElementById('status-cwd');
+        if (promptLabel) {
+          promptLabel.innerHTML = `<span class="text-rose-400">Eiygent</span><span class="text-slate-500">@</span><span class="text-emerald-400">eiygent-os</span><span class="text-slate-500">:</span><span class="text-cyan-400">${escapeHtml(disp)}</span><span class="text-rose-400 font-bold">#</span>`;
+        }
+        if (statusCwd) {
+          statusCwd.textContent = `cwd: ${tab.cwd}`;
+        }
+      }
+
+      async function handleCommandSubmit(rawCommand) {
+        const tab = getActiveTab();
+        if (!tab) return;
+
+        const disp = formatDisplayCwd(tab.cwd);
+        const promptEcho = `
+          <div class="flex items-start gap-2">
+            <span class="shrink-0 select-none font-semibold">
+              <span class="text-rose-400">Eiygent</span><span class="text-slate-500">@</span><span class="text-emerald-400">eiygent-os</span><span class="text-slate-500">:</span><span class="text-cyan-400">${escapeHtml(disp)}</span><span class="text-rose-400 font-bold">#</span>
+            </span>
+            <span class="text-slate-100 break-all">${escapeHtml(rawCommand)}</span>
+          </div>`;
+        appendOutput(tab, promptEcho);
+
+        if (rawCommand.trim()) {
+          tab.history.push(rawCommand);
+          tab.historyIndex = tab.history.length;
+          await runCommandLine(tab, rawCommand);
+        }
+      }
+
+      // Tab Autocomplete Engine
+      function handleAutocomplete(inputEl) {
+        const val = inputEl.value;
+        const tab = getActiveTab();
+        const hintEl = document.getElementById('eiygent-autocomplete-hint');
+        if (!tab) return;
+
+        const parts = val.split(/\s+/);
+        const currentWord = parts[parts.length - 1];
+
+        let candidates = [];
+        if (parts.length === 1 && !currentWord.includes('/')) {
+          candidates = KNOWN_COMMANDS.filter(c => c.startsWith(currentWord));
+        } else {
+          // Path autocomplete
+          const lastSlash = currentWord.lastIndexOf('/');
+          const dirPart = lastSlash >= 0 ? currentWord.slice(0, lastSlash + 1) : '';
+          const filePrefix = lastSlash >= 0 ? currentWord.slice(lastSlash + 1) : currentWord;
+          const searchDir = resolvePath(tab.cwd, dirPart || '.');
+          const entries = listDirectoryEntries(searchDir);
+          candidates = entries
+            .filter(e => e.name.startsWith(filePrefix))
+            .map(e => dirPart + e.name + (e.node.type === 'dir' ? '/' : ''));
+        }
+
+        if (candidates.length === 1) {
+          parts[parts.length - 1] = candidates[0];
+          inputEl.value = parts.join(' ');
+          if (hintEl) hintEl.classList.add('hidden');
+        } else if (candidates.length > 1) {
+          if (hintEl) {
+            hintEl.innerHTML = candidates.map(c => `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">${escapeHtml(c)}</span>`).join('');
+            hintEl.classList.remove('hidden');
+          }
+        } else if (hintEl) {
+          hintEl.classList.add('hidden');
+        }
+      }
+
+      // Build Standalone Embed Snippet for Website Integration
+      function generateEmbedSnippetText() {
+        return `<!-- ============================================================
+     EIYGENT ROOT WEB TERMINAL — EMBEDDABLE WEBSITE WIDGET
+     User: Eiygent (UID 0 / Full Root Privileges)
+     Drop this snippet anywhere inside your website's <body>
+     ============================================================ -->
+<div id="eiygent-embed-container" style="width:100%;max-width:1100px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,0.75);border:1px solid #1e293b;">
+  <iframe
+    id="eiygent-terminal-frame"
+    src="eiygent-terminal.html"
+    title="Eiygent Root Web Terminal"
+    style="width:100%;height:640px;border:none;display:block;background:#0b0f17;"
+    allow="clipboard-read; clipboard-write"
+    loading="lazy">
+  </iframe>
+</div>
+
+<script>
+  // Optional: Send root commands programmatically from your host website to Eiygent
+  function runInEiygentTerminal(command) {
+    const frame = document.getElementById('eiygent-terminal-frame');
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage({ type: 'EIYGENT_EXEC', command }, '*');
+    }
+  }
+<\/script>`;
+      }
+
+      // Expose Global Public API (`window.EiygentApp`)
+      window.EiygentApp = {
+        createTab(title) {
+          const t = createTabState(title);
+          tabs.push(t);
+          activeTabId = t.id;
+          renderBanner(t);
+          renderTabs();
+          renderActiveOutput();
+          this.focusInput();
+        },
+        switchTab(id) {
+          activeTabId = id;
+          renderTabs();
+          renderActiveOutput();
+          this.focusInput();
+        },
+        closeTab(id) {
+          if (tabs.length <= 1) return;
+          const idx = tabs.findIndex(t => t.id === id);
+          tabs = tabs.filter(t => t.id !== id);
+          if (activeTabId === id) {
+            activeTabId = tabs[Math.max(0, idx - 1)].id;
+          }
+          renderTabs();
+          renderActiveOutput();
+        },
+        resetCurrentTab() {
+          const tab = getActiveTab();
+          if (!tab) return;
+          tab.lines = [];
+          tab.cwd = '/root';
+          renderBanner(tab);
+          renderActiveOutput();
+        },
+        clearActiveTerminal() {
+          const tab = getActiveTab();
+          if (!tab) return;
+          tab.lines = [];
+          renderActiveOutput();
+          this.focusInput();
+        },
+        async runQuickCommand(cmd) {
+          await handleCommandSubmit(cmd);
+          this.focusInput();
+        },
+        async exec(cmd) {
+          await handleCommandSubmit(cmd);
+        },
+        focusInput(e) {
+          if (e && window.getSelection && window.getSelection().toString().length > 0) return;
+          const input = document.getElementById('eiygent-cmd-input');
+          if (input) input.focus();
+        },
+        toggleCompactMode() {
+          const widget = document.getElementById('eiygent-terminal-widget');
+          if (!widget) return;
+          if (widget.style.height === '460px') {
+            widget.style.height = 'min(78vh, 720px)';
+          } else {
+            widget.style.height = '460px';
+          }
+        },
+        toggleFullscreen() {
+          const widget = document.getElementById('eiygent-terminal-widget');
+          if (!widget) return;
+          widget.classList.toggle('fixed');
+          widget.classList.toggle('inset-0');
+          widget.classList.toggle('z-40');
+          widget.classList.toggle('max-w-none');
+          widget.classList.toggle('rounded-none');
+          if (widget.classList.contains('fixed')) {
+            widget.style.height = '100vh';
+          } else {
+            widget.style.height = 'min(78vh, 720px)';
+          }
+        },
+        openEditorModal(filepath) {
+          const modal = document.getElementById('eiygent-editor-modal');
+          const pathInput = document.getElementById('editor-filepath-input');
+          const codeArea = document.getElementById('editor-code-textarea');
+          const langSelect = document.getElementById('editor-lang-select');
+          const statusMsg = document.getElementById('editor-status-msg');
+          if (!modal) return;
+
+          const rp = filepath || '/root/projects/untitled.js';
+          pathInput.value = rp;
+          codeArea.value = (VFS[rp] && VFS[rp].type === 'file') ? VFS[rp].content : '';
+
+          if (rp.endsWith('.py')) langSelect.value = 'py';
+          else if (rp.endsWith('.sh')) langSelect.value = 'sh';
+          else if (rp.endsWith('.js')) langSelect.value = 'js';
+          else langSelect.value = 'txt';
+
+          statusMsg.textContent = VFS[rp] ? 'Loaded existing root file' : 'New file buffer';
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          codeArea.focus();
+        },
+        closeEditorModal() {
+          const modal = document.getElementById('eiygent-editor-modal');
+          if (!modal) return;
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          this.focusInput();
+        },
+        saveEditorOnly() {
+          const pathInput = document.getElementById('editor-filepath-input');
+          const codeArea = document.getElementById('editor-code-textarea');
+          const statusMsg = document.getElementById('editor-status-msg');
+          const tab = getActiveTab();
+          const rp = resolvePath(tab ? tab.cwd : '/root', pathInput.value.trim() || '/root/projects/script.js');
+
+          VFS[rp] = {
+            type: 'file',
+            perms: '-rwxrwxrwx',
+            owner: 'Eiygent',
+            group: 'root',
+            mtime: getFormattedDate(),
+            content: codeArea.value
+          };
+          persistVFS();
+          statusMsg.textContent = `Saved ${rp} (${codeArea.value.length} bytes)`;
+        },
+        async saveAndRunEditor() {
+          this.saveEditorOnly();
+          const pathInput = document.getElementById('editor-filepath-input');
+          const langSelect = document.getElementById('editor-lang-select');
+          const tab = getActiveTab();
+          const rp = resolvePath(tab ? tab.cwd : '/root', pathInput.value.trim());
+          const lang = langSelect.value;
+
+          this.closeEditorModal();
+          if (lang === 'py' || rp.endsWith('.py')) {
+            await handleCommandSubmit(`python3 ${rp}`);
+          } else if (lang === 'sh' || rp.endsWith('.sh')) {
+            await handleCommandSubmit(`bash ${rp}`);
+          } else {
+            await handleCommandSubmit(`node ${rp}`);
+          }
+        },
+        openEmbedModal() {
+          const modal = document.getElementById('eiygent-embed-modal');
+          const box = document.getElementById('embed-snippet-box');
+          if (!modal || !box) return;
+          box.value = generateEmbedSnippetText();
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        },
+        closeEmbedModal() {
+          const modal = document.getElementById('eiygent-embed-modal');
+          if (!modal) return;
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        },
+        copyEmbedSnippet() {
+          const box = document.getElementById('embed-snippet-box');
+          const btn = document.getElementById('btn-copy-embed-code');
+          if (!box) return;
+          box.select();
+          box.setSelectionRange(0, 99999);
+          try {
+            document.execCommand('copy');
+            if (btn) {
+              const orig = btn.textContent;
+              btn.textContent = '✓ Copied to Clipboard!';
+              setTimeout(() => { btn.textContent = orig; }, 2000);
+            }
+          } catch (e) {
+            // Fallback selection remains active
+          }
+        }
+      };
+
+      // Initialize Keyboard Listeners, PostMessage Bridge & Clock
+      window.addEventListener('DOMContentLoaded', () => {
+        const inputEl = document.getElementById('eiygent-cmd-input');
+        const hintEl = document.getElementById('eiygent-autocomplete-hint');
+
+        if (inputEl) {
+          inputEl.addEventListener('keydown', async (e) => {
+            const tab = getActiveTab();
+            if (!tab) return;
+
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (hintEl) hintEl.classList.add('hidden');
+              const val = inputEl.value;
+              inputEl.value = '';
+              await handleCommandSubmit(val);
+            } else if (e.key === 'Tab') {
+              e.preventDefault();
+              handleAutocomplete(inputEl);
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              if (tab.history.length > 0 && tab.historyIndex > 0) {
+                tab.historyIndex--;
+                inputEl.value = tab.history[tab.historyIndex];
+              }
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              if (tab.historyIndex < tab.history.length - 1) {
+                tab.historyIndex++;
+                inputEl.value = tab.history[tab.historyIndex];
+              } else {
+                tab.historyIndex = tab.history.length;
+                inputEl.value = '';
+              }
+            } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+              e.preventDefault();
+              window.EiygentApp.clearActiveTerminal();
+            } else if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+              e.preventDefault();
+              const disp = formatDisplayCwd(tab.cwd);
+              appendOutput(tab, `<div class="text-slate-400">Eiygent@eiygent-os:${escapeHtml(disp)}# ${escapeHtml(inputEl.value)}^C</div>`);
+              inputEl.value = '';
+            }
+          });
+        }
+
+        // Cross-window postMessage API so parent websites can drive Eiygent
+        window.addEventListener('message', async (event) => {
+          if (event.data && event.data.type === 'EIYGENT_EXEC' && typeof event.data.command === 'string') {
+            await handleCommandSubmit(event.data.command);
+          }
+        });
+
+        // Live status clock
+        setInterval(() => {
+          const clk = document.getElementById('status-clock');
+          if (clk) clk.textContent = new Date().toTimeString().split(' ')[0];
+        }, 1000);
+
+        // Boot initial root session
+        window.EiygentApp.createTab('Eiygent@root');
+      });
+    })();
+  </script>
+</body>
+</html>
