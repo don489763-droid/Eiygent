@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://don489763-droid.github.io/Eiygent/</loc><priority>1.0</priority></url>
-  <url><loc>https://don489763-droid.github.io/Eiygent/index.html</loc><priority>1.0</priority></url>
-  <url><loc>https://don489763-droid.github.io/Eiygent/e-t.html</loc><priority>0.9</priority></url>
-  <url><loc>https://don489763-droid.github.io/Eiygent/about.html</loc><priority>0.8</priority></url>
-  <url><loc>https://don489763-droid.github.io/Eiygent/vision.html</loc><priority>0.8</priority></url>
-  <url><loc>https://don489763-droid.github.io/Eiygent/history.html</loc><priority>0.8</priority></url>
-  <url><loc>https://don489763-droid.github.io/Eiygent/poetry.html</loc><priority>0.8</priority></url>
-  <url><loc>https://don489763-droid.github.io/Eiygent/hardware-bot.html</loc><priority>0.8</priority></url>
-  <url><loc>https://don489763-droid.github.io/Eiygent/portfolio.html</loc><priority>0.8</priority></url>
+<url><loc>https://don49763-droid.github.io/Eiygent/</loc><priority>1.0</priority></url>
+<url><loc>https://don49763-droid.github.io/Eiygent/index.html</loc><priority>0.9</priority></url>
+<url><loc>https://don49763-droid.github.io/Eiygent/e-t.html</loc><priority>0.8</priority></url>
+<url><loc>https://don49763-droid.github.io/Eiygent/vision.html</loc><priority>0.8</priority></url>
+<url><loc>https://don49763-droid.github.io/Eiygent/history.html</loc><priority>0.8</priority></url>
+<url><loc>https://don49763-droid.github.io/Eiygent/poetry.html</loc><priority>0.8</priority></url>
+<url><loc>https://don49763-droid.github.io/Eiygent/hardware-bot.html</loc><priority>0.8</priority></url>
 </urlset>
