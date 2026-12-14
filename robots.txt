@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://don49763-droid.github.io/Eiygent/sitemap.xml
+Sitemap: https://don489763-droid.github.io/Eiygent/sitemap.xml
