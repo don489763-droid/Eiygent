@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://don489763-droid.github.io/Eiygent/</loc><priority>1.0</priority></url>
-<url><loc>https://don489763-droid.github.io/Eiygent/index.html</loc><priority>0.9</priority></url>
-<url><loc>https://don489763-droid.github.io/Eiygent/e-t.html</loc><priority>0.8</priority></url>
-<url><loc>https://don489763-droid.github.io/Eiygent/vision.html</loc><priority>0.8</priority></url>
-<url><loc>https://don489763-droid.github.io/Eiygent/history.html</loc><priority>0.8</priority></url>
-<url><loc>https://don489763-droid.github.io/Eiygent/poetry.html</loc><priority>0.8</priority></url>
-<url><loc>https://don489763-droid.github.io/Eiygent/hardware-bot.html</loc><priority>0.8</priority></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/e-t.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/Eiygent.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/ai.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/album.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/author.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/contact.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/e-terminal.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/future-life.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/future-tech.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/google3d86cdf79aaa6bd5.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/hardware-bot.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/history.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/pic.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/poetry.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/space.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/tech.html</loc></url>
+  <url><loc>https://don489763-droid.github.io/Eiygent/vision.html</loc></url>
 </urlset>
