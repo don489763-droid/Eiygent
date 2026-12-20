@@ -46,13 +46,13 @@ let low = q.toLowerCase().trim();
   if(low.includes("who made you") || low.includes("who created you") || low.includes("your owner"))
     return "👑 I was created by Sthembiso Khumalo, the owner of this website. He gave me my Gentleman mindset." + suggest("Who is Sthembiso?", "Where was Sthembiso born?", "What is your mission?");
   if(low.includes("where was sthembiso born") || low.includes("born"))
-    return "👶 Sthembiso Khumalo was born at Natal Spruit Hospital." + suggest("Where did Sthembiso grow up?", "Where did Sthembiso study?", "Who is Sthembiso?");
+    return "👶 Sthembiso Khumalo was born at Natalspruit Hospital." + suggest("Where did Sthembiso grow up?", "Where did Sthembiso study?", "Who is Sthembiso?");
   if(low.includes("where did sthembiso grow") || low.includes("grew up") || low.includes("kwanongoma"))
     return "🏠 Sthembiso Khumalo grew up at KwaNongoma." + suggest("Where was Sthembiso born?", "Where did Sthembiso study?", "Who is Sthembiso?");
   if(low.includes("where did sthembiso study") || low.includes("sthembiso school") || low.includes("which school") || low.includes("holinyoka"))
     return "🎓 Sthembiso started at Holinyoka Combined Primary School, Grade 1, no pre-school. 13 years to finish, never failed." + suggest("Who is Sthembiso?", "Where was Sthembiso born?", "What is Gentleman mindset?");
   if(low.includes("sthembiso") || low.includes("who wrote") || low.includes("life story") || low.includes("history"))
-    return "👶 Sthembiso Khumalo was born at Natal Spruit Hospital, grew up at KwaNongoma, started at Holinyoka Combined Primary School. He never failed - 13 years, no fail." + suggest("Where did Sthembiso study?", "Who created Eiygent?", "What is Gentleman mindset?");
+    return "👶 Sthembiso Khumalo was born at Natalspruit Hospital, grew up at KwaNongoma, started at Holinyoka Combined Primary School. He never failed - 13 years, no fail." + suggest("Where did Sthembiso study?", "Who created Eiygent?", "What is Gentleman mindset?");
 
   // Mission
   if(low.includes("mission") || low.includes("purpose") || low.includes("goal") || low.includes("why were you made") || low.includes("why were you created"))

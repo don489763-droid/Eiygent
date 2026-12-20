@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', function () {
   popup.innerHTML = `
   <div style="background:#16a34a; max-width:400px; width:90%; padding:30px; border-radius:20px; text-align:center; font-family:sans-serif; box-shadow:0 10px 30px rgba(0,0,0,0.4);">
     <div style="font-size:50px;">⚠️</div>
-    <h2 style="margin:10px 0; color:#fde047; font-size:26px;">Leaving Eigyent?</h2>
+    <h2 style="margin:10px 0; color:#fde047; font-size:26px;">Leaving Eiygent??</h2>
     <p style="color:#fef08a; line-height:1.6; font-size:16px;">You are now navigating outside<br>to <span id="externalLinkUrl" style="color:#ffffff; word-break:break-all; font-weight:bold;"></span></p>
     <p style="font-size:22px;">✨ Stay safe out there!</p>
     <div style="display:flex; gap:10px; justify-content:center;">
